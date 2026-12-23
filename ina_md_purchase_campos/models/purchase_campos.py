@@ -1,10 +1,8 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 # Lineas largas en el codigo v10 comentado:
 # ruff: noqa: E501
-from odoo import api, fields, models
-
-# Migracion v18: solo se migran campos nuevos (con sus computes y busquedas).
-# El resto de la logica v10 queda comentada.
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 
 class PurchaseOrder(models.Model):
@@ -20,8 +18,9 @@ class PurchaseOrder(models.Model):
     )
 
 
-# Migracion v18: la clase ProductProduct solo sobrescribia _purchase_count,
-# se deja comentada entera.
+# Migracion v18: la clase ProductProduct sobrescribia _purchase_count, que no
+# existe en v18 (el nucleo calcula purchased_product_qty con otra logica).
+# Se deja comentada entera.
 # --- Codigo v10 comentado (models/purchase_campos.py l.35-49) ---
 # class ProductProduct(models.Model):
 #     _inherit = 'product.product'
@@ -108,168 +107,129 @@ class PurchaseOrderLine(models.Model):
         string="Parciales", compute="_compute_parciales_oc", store=True
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("display_type") and vals.get("price_unit") == 0:
+                raise UserError(_("El precio unitario no puede ser 0."))
+            if vals.get("fecha_confirmada"):
+                vals["date_planned"] = vals["fecha_confirmada"]
+        return super().create(vals_list)
 
-# --- Codigo v10 comentado (models/purchase_campos.py l.103-367) ---
-#     @api.model
-#     def create(self, vals):
-#         if vals.get('price_unit') == 0:
-#            raise exceptions.Warning(
-#                  _("El precio unitario no puede ser 0." ))
-#
-# #       vals['fecha_confirmada'] = vals.get('date_planned')
-#         if vals.get('fecha_confirmada'):
-#            vals['date_planned'] = vals.get('fecha_confirmada')
-#
-#         return super(PurchaseOrderLine, self).create(vals)
-#
-#     @api.model
-#     def write(self, vals):
-#         if 'price_unit' in vals and vals.get('price_unit') == 0:   # miramos si viene el campo modificado "actual" y si el valor es True
-#            raise exceptions.Warning(
-#                  _("El precio unitario no puede ser 0." ))
-#
-#         if 'price_unit' in vals:
-#            w_precio=vals.get('price_unit')
-#            for r in self.move_ids:
-#              r.price_unit = w_precio # cambio el precio en los movimientos
-#              for s in r.quant_ids:
-#                  s.cost = w_precio   # cambio el precio en la cantidad de stock
-#
-#         # Update expectged date of corresponding moves
-#         if 'fecha_confirmada' in vals and   vals.get('fecha_confirmada'):
-#             self.env['stock.move'].search([
-#                 ('purchase_line_id', 'in', self.ids), ('state', '!=', 'done')
-#             ]).write({'date_expected': vals['fecha_confirmada']})
-#
-#             t_lineas=[]
-#
-#             w_f1=self.fecha_confirmada[:10] if self.fecha_confirmada else " "
-#             w_f2=vals.get('fecha_confirmada')
-#
-#             cuerpo="Fecha confirmada " +w_f1+" ---> "+w_f2
-#             mensaje={
-#                     'body':cuerpo,
-#                     'message_type':'comment',
-#                     'model':'purchase.order',
-#                     'record_name':self.order_id.name,
-#                     }
-#             t_lineas +=[( 0, 0, mensaje )]
-#             self.order_id.write({ 'message_ids':t_lineas } )
-#
-#         res = super(PurchaseOrderLine, self).write(vals)               #grabamos con super
-#         return res
-#
-#     @api.multi
-#     def boton_archiva_oc(self):
-#         self.ensure_one() #Rodrigo
-#         '''
-#         active_ids=self.env.context.get('active_ids',[])
-#         if len(active_ids) > 1:
-#             raise exceptions.ValidationError(_('Debe marcar solamente 1 linea y archivara el pedido completo'))
-#         return False
-#             '''
-#         return {
-#             'type': 'ir.actions.act_window',
-#             'res_model': 'confirm.archiva.wizard',
-#             'view_mode': 'form',
-#             'target': 'new',
-#             'view_id': self.env.ref('ina_md_purchase_campos.view_confirm_archiva_wizard_form').id,
-#             'context': {
-#                 'default_line_id': self.id
-#             },
-#         }
-#
-#         '''
-#         oc_ids= self.env['purchase.order.line'].browse(self.env.context.get('active_ids'))
-#
-#         if oc_ids.order_id.state=="done":
-#            raise exceptions.Warning(
-#                  _("Ya esta archivada la %s" %oc_ids.order_id.name ))
-#         if oc_ids.order_id.state=="cancel":
-#            raise exceptions.Warning(
-#                  _("Esta cancelada la %s " %oc_ids.order_id.name ))
-#
-# # #### Anulo lo siguiente, porque ahora cancelare los movimientos y el stock picking   03-06-2020
-# #       for lin in oc_ids.order_id.order_line:
-# #         for move in lin.move_ids:
-# #              if move.state not pedido_reclamadoin ('done', 'cancel'):
-# #                 raise exceptions.Warning(
-# #                    _("Aun tiene movimientos pendientes, tienes que cancelarlos antes. %s" %oc_ids.order_id.name ))
-#
-#         oc_ids.order_id.write({'state':'done'})
-# #
-#         for p in oc_ids.order_id.picking_ids:
-#            if p.state not in ('done','cancel'):
-#               p.action_cancel()
-# '''
-#     @api.multi
-#     def boton_borra_oc(self):
-#
-#         active_ids=self.env.context.get('active_ids',[])
-#         if len(active_ids) > 1:
-#             raise exceptions.ValidationError(_('Debe marcar solamente 1 linea y archivara el pedido completo'))
-#             return False
-#
-#         oc_ids= self.env['purchase.order.line'].browse(self.env.context.get('active_ids'))
-#
-#         if oc_ids.qty_received>0:
-#            raise exceptions.Warning(
-#                  _("Esta linea tiene cantidad recibida, no se puede borrar" ))
-#         if oc_ids.order_id.state=="done":
-#            raise exceptions.Warning(
-#                  _("Ya esta archivada la %s" %oc_ids.order_id.name ))
-#         if oc_ids.order_id.state == "cancel":
-#            raise exceptions.Warning(
-#                  _("Esta cancelada la %s " %oc_ids.order_id.name ))
-#
-# #       for p in oc_ids.move_ids:
-# #           if p.state == 'done':
-# #              raise UserError('No puedes Borrar esta linea, Tiene movimientos de existencias en estado Hecho .')
-# #           else:
-# #              p.filtered(lambda r: r.state != 'cancel').action_cancel()
-#         for p in oc_ids.move_ids:
-#             if p.state == 'done':
-#                raise UserError('No puedes Borrar esta linea, Tiene movimientos de existencias en estado Hecho .')
-#             else:
-#                revision_obj = self.env['purchase.revision']
-#                revision_values = {
-#                    'purchase_link_id': oc_ids.order_id.id,
-#                    'name': oc_ids.order_id.name,
-#                    'quotation_date': oc_ids.order_id.date_order,
-#                    'revision': oc_ids.order_id.revision,
-#                    'amount_untaxed': oc_ids.order_id.amount_untaxed,
-#                    'amount_tax': oc_ids.order_id.amount_tax,
-#                    'amount_total': oc_ids.order_id.amount_total,
-#                    'currency_id': oc_ids.order_id.currency_id.id,
-#                    'revision_date': datetime.today(),
-#                    'purchase_revision_line': [],
-#                }
-#                revision_lines_values = []
-#                for i in oc_ids.order_id.order_line:
-#                    revision_lines_values.append((0, 0, {
-#                        'product_id': i.product_id.id,
-#                        'purchase_revision_id': oc_ids.order_id.revision,
-#                        'product_uom_qty': i.product_qty,
-#                        'product_uom': i.product_uom.id,
-#                        'unit_price': i.price_unit,
-#                        'subtotal': i.price_subtotal,
-#                    }))
-#                revision_values['purchase_revision_line'] = revision_lines_values
-#                revision_obj.create(revision_values)
-#                revision = oc_ids.order_id.revision + 1
-#                oc_ids.order_id.write({'revision': revision})
-#
-#                for s in p.linked_move_operation_ids:
-#                    if s.operation_id.picking_id.state != 'done':
-# #                     s.operation_id.unlink()
-#                       s.operation_id.write({'product_qty':0})
-#
-#                p.filtered(lambda r: r.state != 'cancel').action_cancel()
-#                self._cr.execute("UPDATE purchase_order_line  set product_qty=0 where id=%s " %(oc_ids.id) )
-#                oc_ids.sudo().write({'name':'*** ANULADO ***'} )
-#                oc_ids._compute_amount()
-#
-#
+    def write(self, vals):
+        if "price_unit" in vals and vals.get("price_unit") == 0:
+            if self.filtered(lambda r: not r.display_type):
+                raise UserError(_("El precio unitario no puede ser 0."))
+        if "price_unit" in vals:
+            # Cambio el precio en los movimientos.
+            # v10 cambiaba tambien quant.cost; en v18 el coste de las
+            # existencias va en las capas de valoracion y no se toca aqui.
+            self.mapped("move_ids").write({"price_unit": vals["price_unit"]})
+        if vals.get("fecha_confirmada"):
+            nueva = fields.Datetime.to_datetime(vals["fecha_confirmada"])
+            # v10 date_expected -> v18 date (fecha prevista del movimiento)
+            self.env["stock.move"].search(
+                [("purchase_line_id", "in", self.ids), ("state", "!=", "done")]
+            ).write({"date": nueva})
+            for line in self:
+                anterior = (
+                    fields.Date.to_string(line.fecha_confirmada)
+                    if line.fecha_confirmada
+                    else " "
+                )
+                line.order_id.message_post(
+                    body=_(
+                        "Fecha confirmada %(old)s ---> %(new)s",
+                        old=anterior,
+                        new=fields.Date.to_string(nueva),
+                    )
+                )
+        return super().write(vals)
+
+    def boton_archiva_oc(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Confirmar Archivado"),
+            "res_model": "confirm.archiva.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "view_id": self.env.ref(
+                "ina_md_purchase_campos.view_confirm_archiva_wizard_form"
+            ).id,
+            "context": {"default_line_id": self.id},
+        }
+
+    def boton_borra_oc(self):
+        if len(self) > 1:
+            raise ValidationError(
+                _("Debe marcar solamente 1 linea y archivara el pedido completo")
+            )
+        line = self
+        order = line.order_id
+        if line.qty_received > 0:
+            raise UserError(_("Esta linea tiene cantidad recibida, no se puede borrar"))
+        if order.state == "done":
+            raise UserError(_("Ya esta archivada la %s", order.name))
+        if order.state == "cancel":
+            raise UserError(_("Esta cancelada la %s ", order.name))
+        for move in line.move_ids:
+            if move.state == "done":
+                raise UserError(
+                    _(
+                        "No puedes Borrar esta linea, Tiene movimientos de "
+                        "existencias en estado Hecho ."
+                    )
+                )
+        # v10 guardaba una revision del pedido (modelo purchase.revision, de
+        # otro modulo). Solo se hace si ese modelo existe en la base de datos.
+        if "purchase.revision" in self.env and "revision" in order._fields:
+            self._crear_revision_oc(order)
+        # v10 ponia a 0 las operaciones de albaran (linked_move_operation_ids,
+        # no existen en v18); ahora se cancelan los movimientos.
+        line.move_ids.filtered(lambda r: r.state != "cancel")._action_cancel()
+        line.sudo().write({"product_qty": 0, "name": "*** ANULADO ***"})
+
+    def _crear_revision_oc(self, order):
+        revision_lines_values = [
+            (
+                0,
+                0,
+                {
+                    "product_id": i.product_id.id,
+                    "purchase_revision_id": order.revision,
+                    "product_uom_qty": i.product_qty,
+                    "product_uom": i.product_uom.id,
+                    "unit_price": i.price_unit,
+                    "subtotal": i.price_subtotal,
+                },
+            )
+            for i in order.order_line
+        ]
+        self.env["purchase.revision"].create(
+            {
+                "purchase_link_id": order.id,
+                "name": order.name,
+                "quotation_date": order.date_order,
+                "revision": order.revision,
+                "amount_untaxed": order.amount_untaxed,
+                "amount_tax": order.amount_tax,
+                "amount_total": order.amount_total,
+                "currency_id": order.currency_id.id,
+                "revision_date": fields.Datetime.now(),
+                "purchase_revision_line": revision_lines_values,
+            }
+        )
+        order.write({"revision": order.revision + 1})
+
+
+# Migracion v18: procesar_oc se deja comentado. Es codigo copiado de la
+# subcontratacion que usa campos que no existen en purchase.order.line
+# (recibido, deshecho) y no se llama desde ningun sitio.
+# _prepare_stock_moves se deja comentado: era la copia del metodo del nucleo
+# v10 basada en procurement.order, que no existe en v18; el nucleo v18
+# (purchase_stock) ya prepara los movimientos.
+# --- Codigo v10 comentado (models/purchase_campos.py l.273-367) ---
 #     @api.one
 #     def procesar_oc(self, sub_id, recep ):  # tipo=1 para consumir  tipo=2 para alta en inventario producto fabricado
 #         qty_sub = self.recibido  # no tengo en cuenta el deshecho

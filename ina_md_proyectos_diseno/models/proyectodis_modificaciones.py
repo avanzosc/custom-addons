@@ -20,15 +20,9 @@ class ProyectodisModificaciones(models.Model):
     aceptada = fields.Boolean("Aceptar Modificacion", default=False)
     aceptada_causa = fields.Text("Nota")
 
-    # --- Codigo v10 comentado (models/proyectodis_modificaciones.py l.28-37) ---
-    #     @api.multi
-    #     def action_poner_ok_modif(self):
-    # #       print "   @@@ ", self.proyectodis_id, self.modificacion, self.aceptada
-    #         self.aceptada=True
-    # #       self.proyectodis_id.write({'state': 'validado'})
-    #
-    #     @api.multi
-    #     def action_poner_nook_modif(self):
-    #         self.aceptada=False
-    # #       self.proyectodis_id.write({'state': 'validado'})
-    # --- Fin codigo v10 comentado ---
+    def action_poner_ok_modif(self):
+        # v10 tampoco cambiaba el estado del proyecto aqui (estaba comentado).
+        self.aceptada = True
+
+    def action_poner_nook_modif(self):
+        self.aceptada = False

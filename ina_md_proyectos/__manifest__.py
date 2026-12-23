@@ -26,15 +26,12 @@
         "views/sale_order_proyecto.xml",
         "views/proyecto_suger_critica.xml",
         "views/proyecto_tablas_view.xml",
-        # Migracion v18: wizards comentados (crear OC/OF/tender, listados).
-        # "wizard/wiz_proyecto_crear_oc_critica.xml",
-        # "wizard/wiz_proyecto_crear_of_critica.xml",
-        # "wizard/wiz_proyecto_crear_tender.xml",
-        # "wizard/docu_proy_ver.xml",
-        # "wizard/wiz_proyecto_listar_coste.xml",
-        # La secuencia solo la usaba create() (comentado). En la BD migrada ya
-        # existe el ir.sequence 'proyecto.order'; no se vuelve a cargar.
-        # "data/code_sequence.xml",
+        "wizard/wiz_proyecto_crear_oc_critica.xml",
+        "wizard/wiz_proyecto_crear_of_critica.xml",
+        "wizard/wiz_proyecto_crear_tender.xml",
+        "wizard/docu_proy_ver.xml",
+        "wizard/wiz_proyecto_listar_coste.xml",
+        "data/code_sequence.xml",
     ],
     "installable": True,
 }

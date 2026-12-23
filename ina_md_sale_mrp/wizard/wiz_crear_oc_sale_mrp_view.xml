@@ -1,47 +1,52 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version='1.0' encoding='UTF-8' ?>
 <odoo>
-  <!-- Migracion v18: wizard comentado (no se carga).
+  <record id="wiz_crear_oc_sale_mrp" model="ir.ui.view">
+    <field name="name">wiz_crear_oc_sale_mrp_form</field>
+    <field name="model">wiz.crear.oc.sale.mrp</field>
+    <field name="arch" type="xml">
+      <form string="Wizard para Crear Pedidos Compra">
+        <group string="Sugerencias">
+          <field name="fecha_pedido" class="oe_inline" widget="date" />
+        </group>
+        <span
+          colspan="2"
+        >Se Agruparan en una OC,  las sugerencias seleccionadas segun la fecha Agrupada. </span>
+        <span
+          colspan="2"
+        >Si existen 2 o mas sugerencias con la misma fecha agrupada, deberia de seleccionarlas. </span>
+        <span
+          colspan="2"
+        >Se buscaran OC en estado draft(borrador), buscando OC que tenga en la semana de la fecha Agrupada.  </span>
+        <span
+          colspan="2"
+        >Si la sugerencia encuentra una OC en la semana de la fecha Agrupada, se buscara una linea que tenga el articulo de la sugerencia,   </span>
+        <span
+          colspan="2"
+        >Si encontramos una linea, sumamos a la cantidad,  la cantidad de la sugerencia.    </span>
+        <span
+          colspan="2"
+        >Si existe OC, pero no tiene linea, se añade una nueva.  </span>
+        <span colspan="2">Si no existe OC, se crea un pedido nuevo</span>
+        <footer>
+          <button
+            name="action_crear_oc"
+            string="Crear Pedidos"
+            type="object"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-
-        <record id="wiz_crear_oc_sale_mrp" model="ir.ui.view">
-            <field name="name">wiz_crear_oc_sale_mrp_form</field>
-            <field name="model">wiz.crear.oc.sale.mrp</field>
-            <field name="arch" type="xml">
-            <form string="Wizard para Crear Pedidos Compra">
-                <group string="Sugerencias" >
-		   <field name="fecha_pedido" class="oe_inline" widget="date" />
-                </group>
-                <label string="Se Agruparan en una OC,  las sugerencias seleccionadas segun la fecha Agrupada. " />
-                <label string="Si existen 2 o mas sugerencias con la misma fecha agrupada, deberia de seleccionarlas. " />
-                <label string="Se buscaran OC en estado draft(borrador), buscando OC que tenga en la semana de la fecha Agrupada.  " />
-                <label string="Si la sugerencia encuentra una OC en la semana de la fecha Agrupada, se buscara una linea que tenga el articulo de la sugerencia,   "/>
-		<label string="Si encontramos una linea, sumamos a la cantidad,  la cantidad de la sugerencia.    "/>
-                <label string="Si existe OC, pero no tiene linea, se añade una nueva.  " />
-                <label string="Si no existe OC, se crea un pedido nuevo" />
-                <footer>
-                   <button icon="gtk-execute" name="action_crear_oc" string="Crear Pedidos" type="object" class="oe_highlight" />   - ->
-                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
-                </footer>
-            </form>
-            </field>
-        </record>
-
-        <record id="action_wiz_crear_oc_sale_mrp" model="ir.actions.act_window">
-            <field name="name">Crear OCs</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">wiz.crear.oc.sale.mrp</field>
-            <field name="view_type">form</field>
-            <field name="view_mode">form</field>
-            <field name="target">new</field>
-        </record>
-
-<!- - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - ->
-        <act_window id="action_wiz_crear_oc_sale_mrp"
-            multi="True"
-            key2="client_action_multi" name="Crear Pedidos Compra"
-            res_model="wiz.crear.oc.sale.mrp" src_model="sale.mrp.sugerencia.compra"
-            view_mode="form" target="new" view_type="form" />
-<!- -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - ->
-
--->
+  <!-- ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  -->
+  <record id="action_wiz_crear_oc_sale_mrp" model="ir.actions.act_window">
+    <field name="name">Crear Pedidos Compra</field>
+    <field name="res_model">wiz.crear.oc.sale.mrp</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="model_sale_mrp_sugerencia_compra" />
+  </record>
+  <!--  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     -->
 </odoo>

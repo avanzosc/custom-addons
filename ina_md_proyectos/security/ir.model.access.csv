@@ -14,3 +14,8 @@ access_proyecto_sugerencia_critica_fabrica_user,proyecto.sugerencia.critica.fabr
 access_proyecto_tension_user,proyecto.tension user,model_proyecto_tension,base.group_user,1,1,1,1
 access_proyecto_potencia_user,proyecto.potencia user,model_proyecto_potencia,base.group_user,1,1,1,1
 access_proyecto_tension_motori_user,proyecto.tension_motori user,model_proyecto_tension_motori,base.group_user,1,1,1,1
+access_wiz_proyecto_crear_oc_critica_user,wiz.proyecto.crear.oc.critica user,model_wiz_proyecto_crear_oc_critica,base.group_user,1,1,1,1
+access_wiz_proyecto_crear_of_critica_user,wiz.proyecto.crear.of.critica user,model_wiz_proyecto_crear_of_critica,base.group_user,1,1,1,1
+access_wiz_proyecto_crear_tender_user,wiz.proyecto.crear.tender user,model_wiz_proyecto_crear_tender,base.group_user,1,1,1,1
+access_docu_proy_ver_user,docu.proy.ver user,model_docu_proy_ver,base.group_user,1,1,1,1
+access_wiz_proyecto_listar_coste_user,wiz.proyecto.listar.coste user,model_wiz_proyecto_listar_coste,base.group_user,1,1,1,1

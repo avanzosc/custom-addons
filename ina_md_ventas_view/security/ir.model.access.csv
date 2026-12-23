@@ -1,2 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_sale_order_incidencia_user,sale.order.incidencia user,model_sale_order_incidencia,sales_team.group_sale_salesman,1,1,1,1
+access_wiz_ov_enviar_email_confirmacion,wiz.ov.enviar.email.confirmacion,model_wiz_ov_enviar_email_confirmacion,sales_team.group_sale_salesman,1,1,1,1
+access_wiz_ov_enviar_email_seguimiento,wiz.ov.enviar.email.seguimiento,model_wiz_ov_enviar_email_seguimiento,sales_team.group_sale_salesman,1,1,1,1
+access_wiz_ov_enviar_email_plazo,wiz.ov.enviar.email.plazo,model_wiz_ov_enviar_email_plazo,sales_team.group_sale_salesman,1,1,1,1

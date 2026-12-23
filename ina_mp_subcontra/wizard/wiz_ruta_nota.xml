@@ -1,34 +1,30 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<openerp>
-  <data>
-    <record model="ir.ui.view" id="wiz_ruta_nota_view">
-      <field name="name">wiz.ruta.nota.view</field>
-      <field name="model">wiz.ruta.nota</field>
-      <field name="arch" type="xml">
-        <form string="Nota de la ruta de Subcontratacion">
-          <group string="Nota">
-            <field name="notes" colspan="4" nolabel="1" />
-          </group>
-          <footer>
-            <button
-              name="button_change_notes"
-              type="object"
-              string="Cambiar nota"
-              class="oe_highlight"
-            />
+<odoo>
+  <record id="wiz_ruta_nota_view" model="ir.ui.view">
+    <field name="name">wiz.ruta.nota.view</field>
+    <field name="model">wiz.ruta.nota</field>
+    <field name="arch" type="xml">
+      <form string="Nota de la ruta de Subcontratacion">
+        <group string="Nota">
+          <field name="notes" colspan="4" nolabel="1" />
+        </group>
+        <footer>
+          <button
+            name="button_change_notes"
+            type="object"
+            string="Cambiar nota"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-            <button string="Cancelar" class="oe_link" special="cancel" />
-          </footer>
-        </form>
-      </field>
-    </record>
-    <record model="ir.actions.act_window" id="action_wizard_ruta_nota">
-      <field name="name">Nota de la ruta</field>
-      <field name="type">ir.actions.act_window</field>
-      <field name="res_model">wiz.ruta.nota</field>
-      <field name="view_type">form</field>
-      <field name="view_mode">form</field>
-      <field name="target">new</field>
-    </record>
-  </data>
-</openerp>
+  <record id="action_wizard_ruta_nota" model="ir.actions.act_window">
+    <field name="name">Nota de la ruta</field>
+    <field name="res_model">wiz.ruta.nota</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>

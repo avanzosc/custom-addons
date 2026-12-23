@@ -1,18 +1,31 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
-# ruff: noqa: E501
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-
-# Migracion v18: solo se migran modelos y campos (con sus computes).
-# Onchanges, create/copy/unlink, acciones y logica de stock quedan comentados
-# con el codigo v10 original.
 
 
 class OrderSubcontrata(models.Model):
     _name = "order.subcontrata"
     _inherit = ["mail.thread"]  # Para poner historia abajo
     _description = "Orden de Subcontratacion"
+
+    @api.model
+    def _ina_crear_secuencia(self):
+        """Crea la secuencia solo si no existe.
+
+        En la BD migrada de v10 la secuencia ya existe (con un xml id con
+        espacios); no se crea otra para no repetir numeracion.
+        """
+        secuencias = self.env["ir.sequence"].with_context(active_test=False)
+        if not secuencias.search_count([("code", "=", "order.subcontrata")]):
+            secuencias.sudo().create(
+                {
+                    "name": "Subcon Code",
+                    "code": "order.subcontrata",
+                    "padding": 4,
+                    "use_date_range": True,
+                    "prefix": "SU%(y)s",
+                }
+            )
 
     # v10: FIELDS_STATES = {'done': [('readonly', True)],
     #                       'cancel': [('readonly', True)]}
@@ -223,467 +236,331 @@ class OrderSubcontrata(models.Model):
             new_orders |= super(OrderSubcontrata, orden).copy(vals)
         return new_orders
 
+    @api.onchange("product_id")
+    def onchange_product_id(self):
+        self.location_id = self.product_id.ubicacion_salida_id
+        self.location_entrada_id = self.product_id.ubicacion_entrada_sub_id
 
-# --- Codigo v10 comentado (models/order_subcontrata.py l.142-612) ---
-#     @api.multi
-#     @api.onchange('product_id')
-#     def onchange_product_id(self):
-#         self.location_id = self.product_id.ubicacion_salida_id
-#         self.location_entrada_id = self.product_id.ubicacion_entrada_sub_id
-#
-#     (create y copy migrados a v18 arriba)
-#
-#     @api.multi
-#     def unlink(self):
-#         raise exceptions.Warning(
-#               _("No se puede borrar una orden. Tienes que cancelar." ))
-# #       for orden in self:
-# #           if orden.state != 'draft':
-# #               raise exceptions.Warning(
-# #                   _("No puedes borrar una orden que no este en modo Borrador." ))
-#         return super(OrderSubcontrata, self).unlink()
-#
-#
-#
-#     def action_crear_linea_antes(self):
-#
-#       if self.rutas_ids or self.listas_ids:
-#          raise exceptions.Warning(
-#            _('Ya tiene rutas / Listas Creadas '))
-#
-#       ruta_obj= self.env['order.subcontrata.ruta']
-#       lista_obj= self.env['order.subcontrata.lista']
-# ####RUTA
-#       w_secuen = 0
-#       w_dias=0
-#       for r in self.product_id.subcontrata_id:
-#           w_secuen += 1
-# #         w_dias += r.dias_entrega
-#           val={
-#               'subcontrata_id':self.id,
-#               'tarifa_sub_id':r.tarifa_sub_id.id,
-#               'precio_partner':r.tarifa_sub_id.precio_partner,
-#               'factor_subcon':r.factor_subcon,
-#               'ubicacion_destino_id':r.ubicacion_destino_id.id,
-#               'recibido':0,
-#               'inicial':self.cantidad if w_secuen==1 else 0,
-#               'deshecho':0,
-#               'secuencia':w_secuen,
-#               'dias_entrega': r.dias_entrega,
-#               'ver_desglose': r.ver_desglose,
-#               'uom_id': r.uom_id.id,
-#           }
-#           ruta_obj.create(val)
-#
-#
-#     def crear_ruta_BORRAR (self, product_id, w_secuen):
-#
-#       ruta_obj= self.env['order.subcontrata.ruta']
-#
-#       if not w_secuen or w_secuen is None:
-#          w_secuen=1
-#
-#       cond = [('product_id','=',product_id.id ), ('secuencia','=', w_secuen),('cant_minima','<=',self.cantidad)  ]
-#       if self.partner_subcontrata_id:
-#          cond.append( ('partner_subcontrata_id','=', self.partner_subcontrata_id.id ) )
-#
-#       tari_ids = self.env['product.subcontrata.ruta'].search( cond, order="cant_minima DESC", limit=1 )
-#       if not tari_ids:
-#          cond = [('product_id','=',product_id.id ), ('secuencia','=', w_secuen),('cant_minima','<=',self.cantidad)  ]
-#          tari_ids = self.env['product.subcontrata.ruta'].search( cond, order="cant_minima DESC", limit=1 )
-#
-#
-#       for r in tari_ids:
-#
-#           val={
-#               'subcontrata_id':self.id,
-#               'tarifa_sub_id':r.tarifa_sub_id.id,
-#               'precio_partner':r.tarifa_sub_id.precio_partner,
-#               'factor_subcon':r.factor_subcon,
-#               'ubicacion_destino_id':r.ubicacion_destino_id.id,
-#               'recibido':0,
-#               'inicial':self.cantidad if w_secuen==1 else 0,
-#               'deshecho':0,
-#               'secuencia':r.secuencia,
-#               'dias_entrega': r.dias_entrega,
-#               'ver_desglose': r.ver_desglose,
-#               'uom_id': r.uom_id.id,
-#           }
-#           ruta_obj.create(val)
-#
-#     def crear_ruta (self, product_id, w_secuen):
-#
-#       ruta_obj= self.env['order.subcontrata.ruta']
-#
-#       if not w_secuen or w_secuen is None:
-#          w_secuen=1
-#
-#       cond = [('product_id','=',product_id.id ), ('secuencia','=', w_secuen),('cant_minima','<=',self.cantidad), ('tarifa_activa','=', True)  ]
-#
-#       tari_ids = self.env['product.subcontrata.ruta'].search( cond, order="cant_minima DESC", limit=1 )
-#       if not tari_ids:
-#          cond = [('product_id','=',product_id.id ), ('secuencia','=', w_secuen),('cant_minima','<=',self.cantidad)  ]
-#          tari_ids = self.env['product.subcontrata.ruta'].search( cond, order="cant_minima DESC", limit=1 )
-#          if not tari_ids:
-#             raise exceptions.Warning(  _('No se encuentra ruta, comprueba que existe  y la cantidad sea correcta. '))
-#
-#       for r in tari_ids:
-#
-#           val={
-#               'subcontrata_id':self.id,
-#               'tarifa_sub_id':r.tarifa_sub_id.id,
-#               'precio_partner':r.tarifa_sub_id.precio_partner,
-#               'factor_subcon':r.factor_subcon,
-#               'ubicacion_destino_id':r.ubicacion_destino_id.id,
-#               'recibido':0,
-#               'inicial':self.cantidad if w_secuen==1 else 0,
-#               'deshecho':0,
-#               'secuencia':r.secuencia,
-#               'dias_entrega': r.dias_entrega,
-#               'ver_desglose': r.ver_desglose,
-#               'uom_id': r.uom_id.id,
-#           }
-#           ruta_obj.create(val)
-#
-#           if w_secuen==1:
-#              self.write({'partner_id':r.tarifa_sub_id.partner_subcontrata_id.id })
-#
-#     def action_crear_linea(self):
-#
-#       if self.rutas_ids or self.listas_ids:
-#          raise exceptions.Warning(
-#            _('Ya tiene rutas / Listas Creadas '))
-#
-#       lista_obj= self.env['order.subcontrata.lista']
-# ####RUTA
-#       sql="select secuencia from product_subcontrata_ruta where product_id ='%s' group by secuencia order by secuencia" %( self.product_id.product_tmpl_id.id )
-#       self.env.cr.execute(sql)
-#       res=self.env.cr.dictfetchall()
-#       for e in res:
-#           w_secuen = e['secuencia']
-#           self.crear_ruta(self.product_id.product_tmpl_id, w_secuen)
-#
-#
-# ####LISTA LdM
-#       for r in self.product_id.bom_ids.bom_line_ids:
-#
-#           if r.product_id.bom_ids.type=="phantom":
-#              for f in r.product_id.bom_ids.bom_line_ids:
-#                  cant_ldm_padre= r.product_id.bom_ids.product_qty
-#                  if not cant_ldm_padre:
-#                     cant_ldm_padre = 1
-#                  cant_lista = ( (f.product_qty * self.cantidad) / cant_ldm_padre ) * r.product_qty   # multiplico por la cantidad del fantasma padre
-#                  val={
-#                      'subcontrata_id':self.id,
-#                      'product_id':f.product_id.id,
-#                      'product_qty':cant_lista,
-#                      'cantidad_ldm':f.product_qty / cant_ldm_padre,
-#                  }
-#                  lista_obj.create(val)
-#           else:
-#              cant_ldm_padre= self.product_id.bom_ids.product_qty
-#              if not cant_ldm_padre:
-#                 cant_ldm_padre = 1
-#              cant_lista = (r.product_qty * self.cantidad) / cant_ldm_padre
-#              val={
-#                  'subcontrata_id':self.id,
-#                  'product_id':r.product_id.id,
-#                  'product_qty':cant_lista,
-#                  'cantidad_ldm':r.product_qty / cant_ldm_padre,
-#              }
-#              lista_obj.create(val)
-#       self._genera_transferencia()
-#
-#       self._generate_moves()  # Genero los movimientos
-#       self.action_assign()    # Reservo la lista de material
-#
-#     @api.multi
-#     def action_assign(self):
-#         for move in self.lista_material_ids:
-#             move_to_assign = move.filtered(lambda x: x.state in ('confirmed', 'waiting', 'assigned') and x.subcon_salida_inael==True )
-#             move_to_assign.action_assign()
-#         return True
-#
-#     @api.multi
-#     def action_renumerar(self, vals):
-#         wse=0
-#         for r in self.rutas_ids:
-#             wse += 1
-#             r.write({'secuencia':wse})
-#
-#
-#     @api.multi
-#     def action_cancelar(self):
-#         if any(prep.recibido > 0 for prep in self):
-#            raise UserError(
-#               _('No puede cancelar cuando se ha recibido cantidades. ')
-#               )
-# #       wubi_destino_id = self.location_id.id
-#         for move in self.lista_material_ids:
-#             if move.state in ('done', 'cancel'):
-#                  continue   # los hechos paso de ellos.
-#
-# #           move.write( {'location_dest_id': wubi_destino_id } )   # Modifico la ubicacion destino y pongo la salida de la Orden
-# #           move.action_confirm()  # confirmo
-# #           move.action_done()     # ejecuto
-#             move.action_cancel()   # cancelo
-#
-#         for movi in self:   #  Busco el producto terminado, para cancelar lo que queda pendiente
-#                termi_moves = movi.terminado_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-# #      la lista de materiales la hago antes, arriba.
-# #              lista_moves = movi.lista_material_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-# #              (termi_moves | lista_moves).action_cancel()
-#                (termi_moves).action_cancel()   # Cancelo el movimiento de productos terminados.
-#
-#         if self.transfer_id:   # cancelo la orden de transferencia agrupada
-#            self.transfer_id.action_cancel()
-#
-#         self.write({'state':'cancel'})
-#
-#     @api.multi
-#     def action_cerrar(self):
-#         self._revertir_moves()
-#         self.write({'state':'done'})
-#         if self.coste_unitario and (self.cantidad - self.recibido)>0:
-#            w_precio_medio1 = (self.coste_unitario * self.recibido ) + ( (self.stock_real - self.recibido)* self.product_id.standard_price)
-#            w_precio_medio = w_precio_medio1 / self.stock_real
-#            self.product_id.standard_price = w_precio_medio + self.coste_recargo
-#            self.product_id.ultimo_precio_compra = w_precio_medio + self.coste_recargo
-#
-#
-#            coste_ids = self.env['product.costes'].search( [('product_id', '=', self.product_id.id)], limit=1)
-#            for cos in coste_ids:
-#                val={
-#                    'precio_medio':w_precio_medio,
-#                    'coste_estandar':w_precio_medio,
-#                    'ultimo_precio_compra':0,
-#                    'coste_sub_acum':0,
-#                    'coste_mo':0,
-#                    'subcon_1':0,
-#                    'coste_recargo':0,
-#                    'coste_mp_acum':0,
-#                    'coste_sub_acum':0,
-#                    'coste_recargo_acum':0,
-#                    'coste_recargo_no_acum':0,
-#                }
-#                cos.write(val)
-#
-#     @api.multi
-#     def _revertir_moves(self):
-#
-#          wubi_destino_id = self.location_id.id
-#
-#          for move in self.lista_material_ids:
-#             if move.state in ('done', 'cancel'):
-#                continue   # los hechos paso de ellos.
-#
-#             move.write( {'location_dest_id': wubi_destino_id } )   # Modifico la ubicacion destino y pongo la salida de la Orden
-#             move.action_confirm()  # confirmo
-#             move.action_done()     # ejecuto
-#
-#          for movi in self:   #  Busco el producto terminado, para cancelar lo que queda pendiente
-#              termi_moves = movi.terminado_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-# #    la lista de materiales la hago antes, arriba.
-# #            lista_moves = movi.lista_material_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-# #            (termi_moves | lista_moves).action_cancel()
-#              (termi_moves).action_cancel()   # Cancelo el movimiento de productos terminados.
-#
-#     @api.multi
-#     def action_validar(self):
-#         self.plano = self.product_id.plano
-#         for orden in self:
-#             if orden.state != 'draft':
-#                 raise exceptions.Warning(
-#                     _("No puedes validar una orden que no este en modo Borrador." ))
-#
-# #       self._generate_moves()
-#
-#         for move in self.lista_material_ids:
-#             move_to_done = move.filtered(lambda x: x.state in ('confirmed', 'waiting', 'assigned') and x.location_id == self.location_id )
-#             move_to_done.action_done()
-#
-#         self.write({'state':'confirmado'})
-#
-#     @api.multi
-#     def action_view_stock_moves(self):
-#         products = self.mapped('terminado_ids')
-#         products+= self.mapped('lista_material_ids')
-#         action = self.env.ref('stock.act_product_stock_move_open').read()[0]
-#         if products:
-#             action['context'] = {'default_product_id': products.ids[0]}
-#
-#         action['domain'] = [('id', 'in', products.ids)]
-#         return action
-#
-#     @api.multi
-#     def _generate_moves(self):
-#         wsub="Virtual%subcon%"
-#         sql="select id from stock_location where complete_name ilike '%s' limit 1" %(wsub)
-#         self.env.cr.execute(sql)
-#         res=self.env.cr.dictfetchall()
-#         existe=False
-#         for e in res:
-#             existe=True
-#             wubi_id = e['id']
-#         if not existe:
-#                 raise exceptions.Warning(
-#                     _("No existe la Ubicacion Virtual/Subcontratacion." ))
-#
-#         #wsub='%subcon%entrada%'
-#         #sql="select id from stock_location where complete_name ilike '%s' limit 1" %(wsub)
-#         #self.env.cr.execute(sql)
-#         #res=self.env.cr.dictfetchall()
-#         #existe=False
-#         #for e in res:
-#             #existe=True
-#             #wubi_entrada_id = e['id']
-#         #if not existe:
-#                 #raise exceptions.Warning(
-#                     #_("No existe la Subcontratacion/Entrada." ))
-#
-#         wubi_entrada_id = self.location_entrada_id.id
-#         wubi_salida_id = self.location_id.id
-#
-#         #wsub='%subcon%salida%'
-#         #sql="select id from stock_location where complete_name ilike '%s' limit 1" %(wsub)
-#         #self.env.cr.execute(sql)
-#         #res=self.env.cr.dictfetchall()
-#         #existe=False
-#         #for e in res:
-#             #existe=True
-#             #wubi_salida_id = e['id']
-#         #if not existe:
-#                 #raise exceptions.Warning(
-#                     #_("No existe la Subcontratacion/Salida." ))
-#
-#         sql="select ubicacion_destino_id id, secuencia from order_subcontrata_ruta where subcontrata_id=%s order  by id,secuencia ASC limit 1 " %(self.id )
-#         self.env.cr.execute(sql)
-#         res=self.env.cr.dictfetchall()
-#         existe=False
-#         for e in res:
-#             existe=True
-#             wubi_consumo_id = e['id']
-#         if not existe:
-#                 raise exceptions.Warning(
-#                     _("No existe la Ubicacion de Consumo de Materiales." ))
-#
-#         for production in self:
-#             production._genera_final_moves(wubi_id, wubi_entrada_id)
-#             production._genera_lineas_moves(wubi_consumo_id, wubi_salida_id, False, True)  # 21/05/2022 Pongo false antes True # El segundo es True si es el movimiento salida de Inael
-#             production._genera_lineas_moves(wubi_id, wubi_consumo_id, False, False)
-#
-#         return True
-#
-#     def _genera_final_moves(self, wubi_id, wubi_entrada_id):
-#         val= {
-#             'name': self.code,
-#             'date': self.date,
-#             'date_expected': self.date,
-#             'product_id': self.product_id.id,
-#             'product_uom': self.product_id.uom_id.id,
-#             'product_uom_qty': self.cantidad,
-#             'location_id': wubi_id,
-#             'location_dest_id': wubi_entrada_id,
-#             'move_dest_id':  False,
-#             'procurement_id': False,
-#             'subcontrata_id':self.id,
-#             'origin': self.code,
-#             'price_unit':self.product_id.standard_price,
-#             'subcon_salida_inael': False ,
-#             #'group_id': self.procurement_group_id.id,
-#         }
-#         move = self.env['stock.move'].create(val)
-#         move.action_confirm()
-#         return move
-#
-#     def _genera_lineas_moves(self, wubi_consumo_id, wubi_salida_id, transferir, subcon_salida_inael):
-#         sw=0
-#         for lin in self.listas_ids:
-#             sw +=1
-#             val= {
-#             'sequence': sw,
-#             'name': self.code,
-#             'date': self.date,
-#             'date_expected': self.date,
-#             'product_id': lin.product_id.id,
-#             'product_uom': lin.product_id.uom_id.id,
-#             'product_uom_qty': lin.product_qty,
-#             'location_id': wubi_salida_id,
-#             'location_dest_id': wubi_consumo_id,
-#             'move_dest_id':  False,
-#             'subcontrata_id':self.id,
-#             'procurement_id': False,
-#             'lista_material_id':self.id,
-#             'origin': self.code,
-#             'cantidad_ldm':lin.cantidad_ldm,
-#             'subcon_salida_inael':subcon_salida_inael,
-#
-#             #'group_id': self.procurement_group_id.id,
-#             }
-#             move = self.env['stock.move'].create(val)
-#             move.action_confirm()
-#             if transferir:
-#                move.action_done()   # si es para transferir de salida a ....,   ejecuto el movimiento
-#         return move
-#
-#     @api.multi
-#     def post_inventory(self):   #  ### Creo que no funciona aqui, funcionara el original de mrp
-#         for order in self:
-#             moves_not_to_do = order.lista_material_ids.filtered(lambda x: x.state == 'done')
-#             moves_to_do = order.lista_material_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-#             moves_to_do.action_done()
-#             moves_to_do = order.lista_material_ids.filtered(lambda x: x.state == 'done') - moves_not_to_do
-#             #order._cal_price(moves_to_do)
-#             moves_to_finish = order.terminado_ids.filtered(lambda x: x.state not in ('done','cancel'))
-#             moves_to_finish.action_done()
-#
-#             for move in moves_to_finish:
-#                 #Group quants by lots
-#                 lot_quants = {}
-#                 raw_lot_quants = {}
-#                 quants = self.env['stock.quant']
-#                 for move_raw in moves_to_do:
-#                     quants |= move_raw.quant_ids.filtered(lambda x: x.qty > 0.0)
-#                     move.quant_ids.sudo().write({'consumed_quant_ids': [(6, 0, [x.id for x in quants])]})
-#             #order.action_assign()
-#         for production in self:
-#             move_to_assign = production.lista_material_ids.filtered(lambda x: x.state in ('confirmed', 'waiting', 'assigned'))
-#             move_to_assign.action_assign()
-#         return True
-#
-#     @api.multi
-#     def _genera_transferencia(self):
-#
-#       ubica_salida=1744  # La ubicacion 1744 (sub_salida), se ha archivado
-#
-#       if self.location_id.id!=ubica_salida:   # si la ubicacion origen no es sub_salida, no hacemos transfer.
-#          return
-#
-#       transf_obj=self.env['stock.transferencia']
-#       transf_lineas_obj=self.env['stock.transferencia.linea']
-#
-#       hoy=fields.datetime.now()
-#       w_name = "Subcon "+self.code
-#
-#       val = {
-#               'name': w_name,
-#               'location_dest_id': ubica_salida,
-#       }
-#       orden_transfer = transf_obj.create(val)
-#
-#       for linea in self.listas_ids:
-# # Añado la cabecera
-# # creada la cabecera, añado la linea
-#         val = {
-#               'transfer_id': orden_transfer.id,
-#               'product_id': linea.product_id.id,
-# #             'location_id': w_id_orig,
-#               'cantidad': linea.product_qty,
-#         }
-#         transf_lineas_obj.create(val)
-#
-#       self.write({ 'transfer_id':orden_transfer.id })
-# --- Fin codigo v10 comentado ---
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_orden(self):
+        raise UserError(_("No se puede borrar una orden. Tienes que cancelar."))
+
+    def _valores_ruta(self, r, w_secuen, secuencia):
+        return {
+            "subcontrata_id": self.id,
+            "tarifa_sub_id": r.tarifa_sub_id.id,
+            "precio_partner": r.tarifa_sub_id.precio_partner,
+            "factor_subcon": r.factor_subcon,
+            "ubicacion_destino_id": r.ubicacion_destino_id.id,
+            "recibido": 0,
+            "inicial": self.cantidad if w_secuen == 1 else 0,
+            "deshecho": 0,
+            "secuencia": secuencia,
+            "dias_entrega": r.dias_entrega,
+            "ver_desglose": r.ver_desglose,
+            "uom_id": r.uom_id.id,
+        }
+
+    def action_crear_linea_antes(self):
+        if self.rutas_ids or self.listas_ids:
+            raise UserError(_("Ya tiene rutas / Listas Creadas "))
+        ruta_obj = self.env["order.subcontrata.ruta"]
+        w_secuen = 0
+        for r in self.product_id.subcontrata_id:
+            w_secuen += 1
+            ruta_obj.create(self._valores_ruta(r, w_secuen, w_secuen))
+
+    # v10 crear_ruta_BORRAR se deja comentado: usaba el campo
+    # partner_subcontrata_id, que no existe en order.subcontrata.
+
+    def crear_ruta(self, product_id, w_secuen):
+        ruta_obj = self.env["order.subcontrata.ruta"]
+        if not w_secuen:
+            w_secuen = 1
+        tarifa_obj = self.env["product.subcontrata.ruta"]
+        cond = [
+            ("product_id", "=", product_id.id),
+            ("secuencia", "=", w_secuen),
+            ("cant_minima", "<=", self.cantidad),
+        ]
+        tari_ids = tarifa_obj.search(
+            cond + [("tarifa_activa", "=", True)], order="cant_minima DESC", limit=1
+        )
+        if not tari_ids:
+            tari_ids = tarifa_obj.search(cond, order="cant_minima DESC", limit=1)
+            if not tari_ids:
+                raise UserError(
+                    _(
+                        "No se encuentra ruta, comprueba que existe  y la "
+                        "cantidad sea correcta. "
+                    )
+                )
+        for r in tari_ids:
+            ruta_obj.create(self._valores_ruta(r, w_secuen, r.secuencia))
+            if w_secuen == 1:
+                self.write({"partner_id": r.tarifa_sub_id.partner_subcontrata_id.id})
+
+    def action_crear_linea(self):
+        if self.rutas_ids or self.listas_ids:
+            raise UserError(_("Ya tiene rutas / Listas Creadas "))
+        lista_obj = self.env["order.subcontrata.lista"]
+        # RUTA (v10 lo sacaba con SQL, sin filtrar archivados)
+        template = self.product_id.product_tmpl_id
+        rutas = (
+            self.env["product.subcontrata.ruta"]
+            .with_context(active_test=False)
+            .search([("product_id", "=", template.id)])
+        )
+        for w_secuen in sorted(set(rutas.mapped("secuencia"))):
+            self.crear_ruta(template, w_secuen)
+        # LISTA LdM
+        bom = template.bom_ids[:1]
+        cant_ldm_padre = bom.product_qty or 1
+        for r in bom.bom_line_ids:
+            bom_hijo = r.product_id.product_tmpl_id.bom_ids[:1]
+            if bom_hijo.type == "phantom":
+                cant_hijo = bom_hijo.product_qty or 1
+                for f in bom_hijo.bom_line_ids:
+                    # multiplico por la cantidad del fantasma padre
+                    cant_lista = ((f.product_qty * self.cantidad) / cant_hijo) * (
+                        r.product_qty
+                    )
+                    lista_obj.create(
+                        {
+                            "subcontrata_id": self.id,
+                            "product_id": f.product_id.id,
+                            "product_qty": cant_lista,
+                            "cantidad_ldm": f.product_qty / cant_hijo,
+                        }
+                    )
+            else:
+                lista_obj.create(
+                    {
+                        "subcontrata_id": self.id,
+                        "product_id": r.product_id.id,
+                        "product_qty": (r.product_qty * self.cantidad) / cant_ldm_padre,
+                        "cantidad_ldm": r.product_qty / cant_ldm_padre,
+                    }
+                )
+        self._genera_transferencia()
+        self._generate_moves()  # Genero los movimientos
+        self.action_assign()  # Reservo la lista de material
+
+    def action_assign(self):
+        moves = self.mapped("lista_material_ids").filtered(
+            lambda x: x.state in ("confirmed", "waiting", "assigned")
+            and x.subcon_salida_inael
+        )
+        moves._action_assign()
+        return True
+
+    def action_renumerar(self, vals=None):
+        for orden in self:
+            for wse, r in enumerate(orden.rutas_ids, start=1):
+                r.write({"secuencia": wse})
+
+    def action_cancelar(self):
+        if any(prep.recibido > 0 for prep in self):
+            raise UserError(_("No puede cancelar cuando se ha recibido cantidades. "))
+        for orden in self:
+            orden.lista_material_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )._action_cancel()
+            # Cancelo el movimiento de productos terminados.
+            orden.terminado_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )._action_cancel()
+            # cancelo la orden de transferencia agrupada (modulo v10 externo)
+            if "transfer_id" in orden._fields and orden.transfer_id:
+                orden.transfer_id.action_cancel()
+        self.write({"state": "cancel"})
+
+    def _actualizar_coste_producto(self, w_precio_medio):
+        """Actualiza el coste del producto subcontratado (v10)."""
+        product = self.product_id
+        vals = {"standard_price": w_precio_medio}
+        # ultimo_precio_compra y product.costes venian de modulos v10 que
+        # pueden no estar instalados en v18.
+        if "ultimo_precio_compra" in product._fields:
+            vals["ultimo_precio_compra"] = w_precio_medio
+        product.write(vals)
+        if "product.costes" in self.env:
+            coste_ids = self.env["product.costes"].search(
+                [("product_id", "=", product.id)], limit=1
+            )
+            coste_ids.write(
+                {
+                    "precio_medio": w_precio_medio,
+                    "coste_estandar": w_precio_medio,
+                    "ultimo_precio_compra": 0,
+                    "coste_sub_acum": 0,
+                    "coste_mo": 0,
+                    "subcon_1": 0,
+                    "coste_recargo": 0,
+                    "coste_mp_acum": 0,
+                    "coste_recargo_acum": 0,
+                    "coste_recargo_no_acum": 0,
+                }
+            )
+
+    def action_cerrar(self):
+        self._revertir_moves()
+        self.write({"state": "done"})
+        if self.coste_unitario and (self.cantidad - self.recibido) > 0:
+            w_precio_medio1 = (self.coste_unitario * self.recibido) + (
+                (self.stock_real - self.recibido) * self.product_id.standard_price
+            )
+            w_stock = self.stock_real or self.recibido
+            if w_stock:
+                w_precio_medio = w_precio_medio1 / w_stock
+                self._actualizar_coste_producto(w_precio_medio + self.coste_recargo)
+
+    def _revertir_moves(self):
+        for orden in self:
+            pendientes = orden.lista_material_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )
+            # Modifico la ubicacion destino y pongo la salida de la Orden
+            pendientes.write({"location_dest_id": orden.location_id.id})
+            pendientes._inael_action_done()
+            # Busco el producto terminado, para cancelar lo que queda pendiente
+            orden.terminado_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )._action_cancel()
+
+    def action_validar(self):
+        for orden in self:
+            if orden.state != "draft":
+                raise UserError(
+                    _("No puedes validar una orden que no este en modo Borrador.")
+                )
+            if "plano" in orden.product_id._fields:
+                orden.plano = orden.product_id.plano
+            ubicacion = orden.location_id
+            orden.lista_material_ids.filtered(
+                lambda x, ubicacion=ubicacion: x.state
+                in ("confirmed", "waiting", "assigned")
+                and x.location_id == ubicacion
+            )._inael_action_done()
+        self.write({"state": "confirmado"})
+
+    def action_view_stock_moves(self):
+        moves = self.mapped("terminado_ids") | self.mapped("lista_material_ids")
+        # v10: stock.act_product_stock_move_open -> v18: stock.stock_move_action
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "stock.stock_move_action"
+        )
+        if moves:
+            action["context"] = {"default_product_id": moves[0].product_id.id}
+        action["domain"] = [("id", "in", moves.ids)]
+        return action
+
+    def _generate_moves(self):
+        ubicacion = self.env["stock.location"].search(
+            [("complete_name", "=ilike", "Virtual%subcon%")], limit=1
+        )
+        if not ubicacion:
+            raise UserError(_("No existe la Ubicacion Virtual/Subcontratacion."))
+        wubi_id = ubicacion.id
+        wubi_entrada_id = self.location_entrada_id.id
+        wubi_salida_id = self.location_id.id
+        primera_ruta = self.rutas_ids.sorted("id")[:1]
+        if not primera_ruta.ubicacion_destino_id:
+            raise UserError(_("No existe la Ubicacion de Consumo de Materiales."))
+        wubi_consumo_id = primera_ruta.ubicacion_destino_id.id
+        for production in self:
+            production._genera_final_moves(wubi_id, wubi_entrada_id)
+            # El ultimo parametro es True si es el movimiento salida de Inael
+            production._genera_lineas_moves(
+                wubi_consumo_id, wubi_salida_id, False, True
+            )
+            production._genera_lineas_moves(wubi_id, wubi_consumo_id, False, False)
+        return True
+
+    def _genera_final_moves(self, wubi_id, wubi_entrada_id):
+        move = self.env["stock.move"].create(
+            {
+                "name": self.code,
+                "date": self.date,
+                "product_id": self.product_id.id,
+                "product_uom": self.product_id.uom_id.id,
+                "product_uom_qty": self.cantidad,
+                "location_id": wubi_id,
+                "location_dest_id": wubi_entrada_id,
+                "subcontrata_id": self.id,
+                "origin": self.code,
+                "price_unit": self.product_id.standard_price,
+                "subcon_salida_inael": False,
+            }
+        )
+        move._action_confirm(merge=False)
+        return move
+
+    def _genera_lineas_moves(
+        self, wubi_consumo_id, wubi_salida_id, transferir, subcon_salida_inael
+    ):
+        move = self.env["stock.move"]
+        for sw, lin in enumerate(self.listas_ids, start=1):
+            move = self.env["stock.move"].create(
+                {
+                    "sequence": sw,
+                    "name": self.code,
+                    "date": self.date,
+                    "product_id": lin.product_id.id,
+                    "product_uom": lin.product_id.uom_id.id,
+                    "product_uom_qty": lin.product_qty,
+                    "location_id": wubi_salida_id,
+                    "location_dest_id": wubi_consumo_id,
+                    "subcontrata_id": self.id,
+                    "lista_material_id": self.id,
+                    "origin": self.code,
+                    "cantidad_ldm": lin.cantidad_ldm,
+                    "subcon_salida_inael": subcon_salida_inael,
+                }
+            )
+            move._action_confirm(merge=False)
+            if transferir:
+                # si es para transferir de salida a ...., ejecuto el movimiento
+                move._inael_action_done()
+        return move
+
+    def post_inventory(self):
+        # v10: "Creo que no funciona aqui, funcionara el original de mrp".
+        # La parte de consumed_quant_ids (quants v10) no existe en v18.
+        for order in self:
+            order.lista_material_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )._inael_action_done()
+            order.terminado_ids.filtered(
+                lambda x: x.state not in ("done", "cancel")
+            )._inael_action_done()
+        for production in self:
+            production.lista_material_ids.filtered(
+                lambda x: x.state in ("confirmed", "waiting", "assigned")
+            )._action_assign()
+        return True
+
+    def _genera_transferencia(self):
+        # La ubicacion 1744 (sub_salida), se ha archivado
+        ubica_salida = 1744
+        # si la ubicacion origen no es sub_salida, no hacemos transfer.
+        if self.location_id.id != ubica_salida:
+            return
+        # stock.transferencia es de un modulo v10 que no existe en v18.
+        if "stock.transferencia" not in self.env or "transfer_id" not in self._fields:
+            return
+        orden_transfer = self.env["stock.transferencia"].create(
+            {"name": "Subcon " + self.code, "location_dest_id": ubica_salida}
+        )
+        for linea in self.listas_ids:
+            self.env["stock.transferencia.linea"].create(
+                {
+                    "transfer_id": orden_transfer.id,
+                    "product_id": linea.product_id.id,
+                    "cantidad": linea.product_qty,
+                }
+            )
+        self.write({"transfer_id": orden_transfer.id})
 
 
 class OrderSubcontrataRuta(models.Model):

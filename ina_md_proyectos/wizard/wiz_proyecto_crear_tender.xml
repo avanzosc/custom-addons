@@ -1,38 +1,30 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version='1.0' encoding='UTF-8' ?>
 <odoo>
-  <!-- Migracion v18: fichero v10 comentado (no se carga).
-    <openerp>
-        <data>
+  <record id="wiz_proyecto_crear_tender" model="ir.ui.view">
+    <field name="name">wiz_proyecto_crear_tender_form</field>
+    <field name="model">wiz.proyecto.crear.tender</field>
+    <field name="arch" type="xml">
+      <form string="Wizard para Crear Tender">
+        <footer>
+          <button
+            name="action_crear_tender"
+            string="Crear Tender"
+            type="object"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-            <record id="wiz_proyecto_crear_tender" model="ir.ui.view">
-                <field name="name">wiz_proyecto_crear_tender_form</field>
-                <field name="model">wiz.proyecto.crear.tender</field>
-                <field name="arch" type="xml">
-                <form string="Wizard para Crear Tender">
-                    <footer>
-                       <button icon="gtk-execute" name="action_crear_tender" string="Crear Tender" type="object" class="oe_highlight" />   - >
-                       <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
-                    </footer>
-                </form>
-                </field>
-            </record>
-
-            <record id="action_wiz_proyecto_crear_tender" model="ir.actions.act_window">
-                <field name="name">Crear Tender desde Proyecto</field>
-                <field name="type">ir.actions.act_window</field>
-                <field name="res_model">wiz.proyecto.crear.tender</field>
-                <field name="view_type">form</field>
-                <field name="view_mode">form</field>
-                <field name="target">new</field>
-            </record>
-
-    <! - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - >
-            <act_window id="action_wiz_proyecto_crear_tender"
-                key2="client_action_multi" name="Crear Tender Compra"
-                res_model="wiz.proyecto.crear.tender" src_model="proyecto.sugerencia.critica.compra"
-                view_mode="form" target="new" view_type="form" />
-    <! -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - >
-        </data>
-    </openerp>
-    -->
+  <!-- ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  -->
+  <record id="action_wiz_proyecto_crear_tender" model="ir.actions.act_window">
+    <field name="name">Crear Tender Compra</field>
+    <field name="res_model">wiz.proyecto.crear.tender</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="model_proyecto_sugerencia_critica_compra" />
+  </record>
+  <!--  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     -->
 </odoo>

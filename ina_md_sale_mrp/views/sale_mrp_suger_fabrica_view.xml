@@ -41,7 +41,7 @@
             context="{'group_by':'state'}"
             name="group_state"
           />
-          <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+          <!-- Migracion v18: product_type es ahora un entero historico (el modelo v10 product.product.type no existe), no se muestra
 <filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
 -->
           <filter
@@ -78,7 +78,7 @@
         <field name="dias" string="Dias" />
         <field name="agrupar_en" string="Agrupar" />
         <field name="category" />
-        <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+        <!-- Migracion v18: product_type es ahora un entero historico (el modelo v10 product.product.type no existe), no se muestra
 <field name="product_type" column_invisible="1"/>
 -->
         <field name="cantidad" string="Cantidad" />
@@ -128,7 +128,7 @@
             context="{'group_by':'state'}"
             name="group_state"
           />
-          <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+          <!-- Migracion v18: product_type es ahora un entero historico (el modelo v10 product.product.type no existe), no se muestra
 <filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
 -->
           <filter
@@ -163,7 +163,7 @@
         <field name="dias" string="Dias" />
         <field name="agrupar_en" string="Agrupar" />
         <field name="category" />
-        <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+        <!-- Migracion v18: product_type es ahora un entero historico (el modelo v10 product.product.type no existe), no se muestra
 <field name="product_type"/>
 -->
         <field name="cantidad" string="Cantidad" />

@@ -1,34 +1,18 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
+# ruff: noqa: E501, E741
+# Lineas largas del codigo v10 (SQL):
 # ruff: noqa: E501
-# Migracion v18: solo se migran objetos y campos nuevos (con sus
-# computes). El resto del codigo v10 queda comentado ('# ').
-from datetime import datetime  # noqa: F401
+import math
+from datetime import datetime, timedelta  # noqa: F401
 
-from odoo import api, fields, models  # noqa: F401
-
-# --- Imports v10 comentados ---
-# -*- coding: utf-8 -*-
-##############################################################################
-# For copyright and license notices, see __openerp__.py file in root directory
-##############################################################################
-# from openerp import models, fields, api
-# import openerp.addons.decimal_precision as dp
-# import math
-# from datetime import datetime, timedelta
+from odoo import _, api, fields, models  # noqa: F401
+from odoo.exceptions import UserError, ValidationError  # noqa: F401
 
 
 class SaleMrpSugerenciaCorteOrigen(models.Model):
     _name = "sale.mrp.sugerencia.corte.origen"
     _description = "Sugerencias Ventas MRP corte Origen"
     _order = "product_id, ano, semana asc"
-
-    #   @api.depends('cantidad','peso')
-    #   @api.one
-    #   def _compute_peso(self):
-    #       self.peso_total=0
-    #       if self.cantidad and self.peso:
-    #          self.peso_total=self.cantidad * self.peso
 
     product_id = fields.Many2one("product.product", "Producto")
     ano = fields.Integer(string="Año")
@@ -102,7 +86,10 @@ class SaleMrpSugerenciaCorteOrigen(models.Model):
         readonly=False,
         default="pendiente",
     )
-    # Migracion v18: campo comentado, el modelo 'product.product.type' no existe en v18.
+    # Migracion v18: en v10 era Many2one a 'product.product.type' (modelo no
+    # migrado). Se mantiene la columna como entero para conservar el dato
+    # historico; las sugerencias nuevas lo graban vacio.
+    product_type = fields.Integer(string="Linea Producto")
     #     product_type = fields.Many2one(comodel_name='product.product.type',
     #                                    string='Linea Producto')
     default_code = fields.Char("Referencia")
@@ -135,34 +122,6 @@ class SaleMrpSugerenciaCorte(models.Model):
                 and r.fecha_necesaria
                 and r.fecha_prevista >= r.fecha_necesaria
             )
-
-    #     @api.depends('semana','fecha_agrupada')
-    #     @api.one
-    #     def _compute_week(self):
-    #       d=str(self.ano)+"-W"+str(self.semana)
-    #  saco el dia que es viernes de la semana y año en cuestion.
-    #         hoy=fields.datetime.now()
-    #    inicio=necesa-timedelta(self.dias)-timedelta(1)
-    #       if not self.fecha_agrupada:
-    #       self.fecha_agrupada=necesa
-    #          w_fec=datetime.strptime(self.fecha_agrupada,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
-    #          previs=w_fec+timedelta(self.dias)
-
-    # self.fecha_necesaria=necesa
-    #       self.fecha_prevista=previs
-    # self.fecha_inicio=inicio
-    #         self.fecha_actual=hoy
-    #         if self.fecha_prevista>=self.fecha_necesaria:
-    #            self.urgente=True
-    #         else:
-    #            self.urgente=False
-
-    #   @api.depends('cantidad','peso')
-    #   @api.one
-    #   def _compute_peso(self):
-    #       self.peso_total=0
-    #       if self.cantidad and self.peso:
-    #          self.peso_total=self.cantidad * self.peso
 
     product_id = fields.Many2one("product.product", "Producto")
     ano = fields.Integer(string="Año")
@@ -235,7 +194,10 @@ class SaleMrpSugerenciaCorte(models.Model):
         readonly=False,
         default="pendiente",
     )
-    # Migracion v18: campo comentado, el modelo 'product.product.type' no existe en v18.
+    # Migracion v18: en v10 era Many2one a 'product.product.type' (modelo no
+    # migrado). Se mantiene la columna como entero para conservar el dato
+    # historico; las sugerencias nuevas lo graban vacio.
+    product_type = fields.Integer(string="Linea Producto")
     #     product_type = fields.Many2one(comodel_name='product.product.type',
     #                                    string='Linea Producto')
     default_code = fields.Char("Referencia")
@@ -243,225 +205,327 @@ class SaleMrpSugerenciaCorte(models.Model):
     peso = fields.Float(digits=(9, 2))
     peso_total = fields.Float(digits=(9, 2))
 
+    def calcular_sugerencia_corte(self):
+        ################ SUGERENCIAS DE corte    #############################
+        self.env.flush_all()
+        self._cr.execute(
+            "DELETE FROM sale_mrp_sugerencia_corte_origen"
+        )  # borro la tabla de mrp.sugerido.corte
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute(
+            "ALTER SEQUENCE sale_mrp_sugerencia_corte_origen_id_seq RESTART with 1"
+        )
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute(
+            "DELETE FROM sale_mrp_sugerencia_corte"
+        )  # borro la tabla de mrp.sugerido.corte
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute(
+            "ALTER SEQUENCE sale_mrp_sugerencia_corte_id_seq RESTART with 1"
+        )
+        self.env.invalidate_all()
 
-#     def calcular_sugerencia_corte(self):
-################ SUGERENCIAS DE corte    #############################
-#         self._cr.execute("DELETE FROM sale_mrp_sugerencia_corte_origen")  # borro la tabla de mrp.sugerido.corte
-#         self._cr.execute("ALTER SEQUENCE sale_mrp_sugerencia_corte_origen_id_seq RESTART with 1"   )
-#         self._cr.execute("DELETE FROM sale_mrp_sugerencia_corte")  # borro la tabla de mrp.sugerido.corte
-#         self._cr.execute("ALTER SEQUENCE sale_mrp_sugerencia_corte_id_seq RESTART with 1"   )
+        # print "**Creando sugerencia corte...."
+        self.crear_sugerencias_corte1()
+        self.crear_sugerencias_corte2()
 
-#         print "**Creando sugerencia corte...."
-#         self.crear_sugerencias_corte1()
-#         self.crear_sugerencias_corte2()
-# creo la corte por origen (ventas, mps)
+    def crear_sugerencias_corte1(self):
+        sql = (
+            "select product_id, ano , semana, necesidad nn, origen, categ_id, product_id_ov padre \
+              from sale_mrp \
+              where necesidad > 0 and tipo_producto='corte' \
+              order by product_id,ano,semana"
+        )
+        self.env.flush_all()
+        self.env.cr.execute(sql)
+        self.env.invalidate_all()
+        res = self.env.cr.dictfetchall()
+        for r in res:
+            w_cant = float(r["nn"])
+            w_ano = r["ano"]
+            w_sem = r["semana"]
+            w_refer = r["product_id"]
+            w_categ = r["categ_id"]
+            w_origen = r["origen"]
+            w_padre = r["padre"]
 
-#     def crear_sugerencias_corte1(self):
+            for refer in self.env["product.product"].search([("id", "=", w_refer)]):
+                w_default_code = refer.default_code
+                w_peso = refer.weight
+                w_tiempo = 0
+                w_ruta = (
+                    0  # v10: refer.bom_ids.routing_id.id (mrp.routing no existe en v18)
+                )
+                if not w_ruta:
+                    w_ruta = 0
+                # get_agrupa_pedido() era de un modulo v10 no migrado
+                w_agrupar = (
+                    refer.get_agrupa_pedido()
+                    if hasattr(refer, "get_agrupa_pedido")
+                    else None
+                )  # saco con la funcion que hemos definido el product.template
+                if w_agrupar is None:
+                    w_agrupar = 1
 
+                for ruta in refer.bom_ids.operation_ids:
+                    w_tiempo += ruta.time_cycle
 
-#         sql="select product_id, ano , semana, necesidad nn, origen, categ_id, product_id_ov padre \
-#               from sale_mrp \
-#               where necesidad > 0 and tipo_producto='corte' \
-#               order by product_id,ano,semana"
-#         self.env.cr.execute(sql)
-#         res= self.env.cr.dictfetchall()
-#         for r in res:
-#             w_cant=float(r['nn'])
-#             w_ano=r['ano']
-#             w_sem=r['semana']
-#             w_refer=r['product_id']
-#             w_categ=r['categ_id']
-#             w_origen=r['origen']
-#             w_padre =r['padre']
+                compon_ids = (
+                    refer.bom_ids.bom_line_ids
+                )  # Saco la materia prima --> la chapa
+                mat_prima_id = -1
+                for com in compon_ids:
+                    if com.product_id.categ_id.id == 51:
+                        continue
+                    mat_prima_id = com.product_id.id
+                w_dias = math.ceil(((w_tiempo * 60) / 3600 * w_cant) / 8)
 
-#             for refer in self.env['product.product'].search( [('id','=',w_refer ) ] ):
+                #  ########## CALCULO DE FECHAS ******************************************
+                #              d=str(w_ano)+"-W"+str(w_sem-1)   # restando -1 se saca la semana exacta
+                d = str(w_ano) + "-W" + str(w_sem)
+                necesa = datetime.strptime(
+                    d + "-1", "%Y-W%W-%w"
+                )  # saco el lunes de la semana
+                hoy = datetime.now()
+                w_fecha_agrupada = (
+                    necesa  # la fecha agrupada es la fecha necesaria que es el lunes
+                )
+                w_fec = w_fecha_agrupada
+                previs = w_fec - timedelta(
+                    1
+                )  # La fecha final de la OF sera la fecha agrupada - 1, el dia antes
+                vie = datetime.strptime(
+                    (str(previs.strftime("%Y")) + "-W" + str(previs.strftime("%W")))
+                    + "-5",
+                    "%Y-W%W-%w",
+                )  # saco el viernes de la fecha prevista
+                previs = vie
+                inicio = (
+                    previs - timedelta(w_dias)
+                )  # calculo el viernes de la fecha final, y resto los dias que tarda, asi saco la fecha inicial
 
-#                w_default_code=refer.default_code
-#                w_coste=refer.standard_price
-#                w_peso=refer.weight
-#                w_tiempo=0
-#                w_ruta=refer.bom_ids.routing_id.id
-#                if not w_ruta:
-#                   w_ruta=0
-#                w_agrupar=refer.get_agrupa_pedido()   #saco con la funcion que hemos definido el product.template
-#                if w_agrupar is None:
-#                   w_agrupar = 1
+                #              inicio=necesa-timedelta(w_dias)-timedelta(1)
+                #              previs=w_fec+timedelta(w_dias)
 
-#                ruta_id=refer.bom_ids.routing_id.id
-#                for ruta in refer.bom_ids.routing_id.operation_ids:
-#                     w_tiempo+=ruta.time_cycle
+                w_f = str(hoy)
+                w_f = str(necesa)
+                wffen = w_f[8:10] + "/" + w_f[5:7] + "/" + w_f[0:4]
+                w_f = str(previs)
+                wffep = w_f[8:10] + "/" + w_f[5:7] + "/" + w_f[0:4]
+                w_f = str(inicio)
+                wffei = w_f[8:10] + "/" + w_f[5:7] + "/" + w_f[0:4]
+                if previs >= necesa:
+                    w_urgente = True
+                else:
+                    w_urgente = False
 
-#                compon_ids=refer.bom_ids.bom_line_ids  # Saco la materia prima --> la chapa
-#                mat_prima_id=-1
-#                for com in compon_ids:
-#                    if com.product_id.categ_id.id == 51:
-#                       continue
-#                    mat_prima_id=com.product_id.id
-#                w_dias=math.ceil( ( (w_tiempo*60)/3600*w_cant )/8 )
+                # v18: product.product ya no tiene product_type (modelo v10 no migrado)
+                w_product_type = None
 
+                # vals = {
+                #'product_id':r['product_id'] ,
+                #'ano' :r['ano'] ,
+                #'semana':r['semana'] ,
+                #'cantidad':w_cant,
+                #'ruta_id':w_ruta,from odoo
+                #'dias':w_dias,
+                #'agrupar_en':w_agrupar,
+                # }  %(r['product_id' ],w_ano,w_sem,w_cant,w_precio, w_prov, w_dias, w_agrupar, w_categ,w_coste, w_fecha_actual,w_fecha_necesaria,w_fecha_prevista, w_urgente  )
+                # corte_obj.create(vals)
+                w_estado = "pendiente"
+                # sql="INSERT INTO mrp_sugerencia_corte (product_id,ano,semana,cantidad,ruta_id, dias,agrupar_en, \
+                # category,agrupado,fecha_necesaria,fecha_prevista,fecha_inicio,urgente,state) \
+                # VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'%s','%s','%s',%s,'%s' ) "  %(r['product_id' ],w_ano,w_sem,w_cant,w_ruta,  w_dias, w_agrupar, w_categ,0, wffen,wffep,wffei, w_urgente,w_estado)
+                w_peso_total = w_cant * w_peso
+                sql = "INSERT INTO sale_mrp_sugerencia_corte_origen (default_code,product_id,ano,semana,cantidad,dias,agrupar_en, \
+                       category,agrupado,fecha_necesaria,fecha_prevista,fecha_inicio,urgente,state, product_type, origen, product_id_origen, mp_id, peso, peso_total) \
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, %s, %s, %s, NULLIF(%s, -1), %s, %s ) "
 
-#  ########## CALCULO DE FECHAS ******************************************
-#              d=str(w_ano)+"-W"+str(w_sem-1)   # restando -1 se saca la semana exacta
-#                d=str(w_ano)+"-W"+str(w_sem)
-#                necesa=datetime.strptime(d + '-1', "%Y-W%W-%w")  # saco el lunes de la semana
-#                hoy=fields.datetime.now()
-#                w_fecha_agrupada=necesa   # la fecha agrupada es la fecha necesaria que es el lunes
-#                w_fec=w_fecha_agrupada
-#                previs=w_fec - timedelta(1)   # La fecha final de la OF sera la fecha agrupada - 1, el dia antes
-#                vie=datetime.strptime( ( str(previs.strftime('%Y'))+"-W"+str(previs.strftime('%W')) )+'-5', "%Y-W%W-%w")  # saco el viernes de la fecha prevista
-#                previs = vie
-#                inicio=previs - timedelta(w_dias)  # calculo el viernes de la fecha final, y resto los dias que tarda, asi saco la fecha inicial
+                self.env.flush_all()
+                self._cr.execute(
+                    sql,
+                    (
+                        w_default_code,
+                        r["product_id"],
+                        w_ano,
+                        w_sem,
+                        w_cant,
+                        w_dias,
+                        w_agrupar,
+                        w_categ,
+                        0,
+                        wffen,
+                        wffep,
+                        wffei,
+                        w_urgente,
+                        w_estado,
+                        w_product_type,
+                        w_origen,
+                        w_padre,
+                        mat_prima_id,
+                        w_peso,
+                        w_peso_total,
+                    ),
+                )
+                self.env.invalidate_all()
 
+    def crear_sugerencias_corte2(self):
+        ################ AGRUPO LAS SUG. corteCION --> pongo la fecha de agrupado #############################
+        hoy = datetime.now()
 
-#              inicio=necesa-timedelta(w_dias)-timedelta(1)
-#              previs=w_fec+timedelta(w_dias)
+        corte_obj = self.env["sale.mrp.sugerencia.corte.origen"]
 
-#                w_f=str(hoy)
-#                wffea=w_f[8:10]+"/"+w_f[5:7]+"/"+w_f[0:4]
-#                w_f=str(necesa)
-#                wffen=w_f[8:10]+"/"+w_f[5:7]+"/"+w_f[0:4]
-#                w_f=str(previs)
-#                wffep=w_f[8:10]+"/"+w_f[5:7]+"/"+w_f[0:4]
-#                w_f=str(inicio)
-#                wffei=w_f[8:10]+"/"+w_f[5:7]+"/"+w_f[0:4]
-#                if previs>=necesa:
-#                   w_urgente=True
-#                else:
-#                   w_urgente=False
+        sql = "select id, product_id, ano, semana,fecha_inicio,dias, agrupar_en  \
+              from sale_mrp_sugerencia_corte_origen  \
+              where agrupado=0 \
+              order by product_id,ano,semana"
+        self.env.flush_all()
+        self.env.cr.execute(sql)
+        self.env.invalidate_all()
+        res = self.env.cr.dictfetchall()
 
-#                w_product_type=refer.product_type.id
-#                if not w_product_type:
-#                   w_product_type=1
+        for r in res:
+            w_id = r["id"]
+            w_ano = r["ano"]
+            w_sem = r["semana"]
+            w_refer = r["product_id"]
+            w_fecha = r["fecha_inicio"]
+            w_dias = r["dias"]
+            w_agrupar = r["agrupar_en"]
+            if w_agrupar is None:
+                w_agrupar = 1
 
-# vals = {
-#'product_id':r['product_id'] ,
-#'ano' :r['ano'] ,
-#'semana':r['semana'] ,
-#'cantidad':w_cant,
-#'ruta_id':w_ruta,from openerp
-#'dias':w_dias,
-#'agrupar_en':w_agrupar,
-# }  %(r['product_id' ],w_ano,w_sem,w_cant,w_precio, w_prov, w_dias, w_agrupar, w_categ,w_coste, w_fecha_actual,w_fecha_necesaria,w_fecha_prevista, w_urgente  )
-# corte_obj.create(vals)
-#                w_estado='pendiente'
-# sql="INSERT INTO mrp_sugerencia_corte (product_id,ano,semana,cantidad,ruta_id, dias,agrupar_en, \
-# category,agrupado,fecha_necesaria,fecha_prevista,fecha_inicio,urgente,state) \
-# VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'%s','%s','%s',%s,'%s' ) "  %(r['product_id' ],w_ano,w_sem,w_cant,w_ruta,  w_dias, w_agrupar, w_categ,0, wffen,wffep,wffei, w_urgente,w_estado)
-#                w_peso_total=w_cant * w_peso
-#                sql="INSERT INTO sale_mrp_sugerencia_corte_origen (default_code,product_id,ano,semana,cantidad,dias,agrupar_en, \
-#                        category,agrupado,fecha_necesaria,fecha_prevista,fecha_inicio,urgente,state, product_type, origen, product_id_origen, mp_id, peso, peso_total) \
-#                         VALUES ('%s',%s,%s,%s,%s,%s,%s,%s,%s,'%s','%s','%s',%s,'%s', %s, '%s', %s, NULLIF(%s, -1), %s, %s ) "  %(w_default_code, r['product_id' ], w_ano,w_sem,w_cant, w_dias, w_agrupar, w_categ,0, wffen,wffep,wffei, w_urgente,w_estado, w_product_type, w_origen, w_padre, mat_prima_id, w_peso, w_peso_total)
+            w_fec = fields.Datetime.to_datetime(
+                w_fecha
+            )  # Traduzco fecha a formato datetime
 
-#                self._cr.execute(sql)
+            waa = w_fec.strftime("%Y")
+            wss = w_fec.strftime("%W")
+            d = str(waa) + "-W" + str(wss)
+            f_in = datetime.strptime(d + "-1", "%Y-W%W-%w")
+            w_fec_ini = f_in - timedelta(
+                (w_agrupar - 1) * 7
+            )  # como tengo la fecha del lunes de esa semana, resto 1 perio
+            # print "*********atras en ***** Ref:%s-agru:%s fecha:%s   *****" %(w_refer,w_agrupar,w_fec_ini)
 
-#     def crear_sugerencias_corte2(self):
-################ AGRUPO LAS SUG. corteCION --> pongo la fecha de agrupado #############################
-#         hoy=fields.datetime.now()
+            #           consul_ids=compras_obj.search([('ano','>=',wano),('semana','>=',wsem),('product_id', '=', w_pro),('agrupado','=',1)], limit=1)
 
-#         corte_obj = self.env['sale.mrp.sugerencia.corte.origen']
+            consul_ids = corte_obj.search(
+                [
+                    ("fecha_agrupada", ">=", w_fec_ini.strftime("%Y-%m-%d")),
+                    ("product_id", "=", w_refer),
+                    ("agrupado", "=", 1),
+                ],
+                limit=1,
+            )
 
-#         sql="select id, product_id, ano, semana,fecha_inicio,dias, agrupar_en  \
-#               from sale_mrp_sugerencia_corte_origen  \
-#               where agrupado=0 \
-#               order by product_id,ano,semana"
-#         self.env.cr.execute(sql)
-#         res= self.env.cr.dictfetchall()
+            if consul_ids:
+                # print "     ----- encontrado agrupado %s ---" %(compras_ids)
+                w_fec_agrupa = consul_ids.fecha_agrupada
+            else:
+                w_fec_agrupa = w_fecha
 
-#         for r in res:
-#             w_id=r['id']
-#             w_ano=r['ano']
-#             w_sem=r['semana']
-#             w_refer=r['product_id']
-#             w_fecha=r['fecha_inicio']
-#             w_dias =r['dias']
-#             w_agrupar=r['agrupar_en']
-#             if w_agrupar is None:
-#                w_agrupar = 1
+            w_fec = fields.Datetime.to_datetime(
+                w_fec_agrupa
+            )  # Traduzco fecha a formato datetime
+            #           w_fec_pedido=w_fec-timedelta(w_dias)
+            w_fec_pedido = w_fec
 
-#             w_fec=datetime.strptime( w_fecha,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
+            if w_fec_pedido < hoy:
+                w_fec_pedido = hoy
+                #              w_fec_agrupa=w_fec_pedido+timedelta(w_dias)
+                w_fec_agrupa = w_fec_pedido
 
-#             waa=w_fec.strftime("%Y")
-#             wss=w_fec.strftime("%W")
-#             d=str(waa)+"-W"+str(wss)
-#             f_in=datetime.strptime(d + '-1', "%Y-W%W-%w")
-#             w_fec_ini=f_in-timedelta( (w_agrupar-1)*7)   # como tengo la fecha del lunes de esa semana, resto 1 perio
-# print "*********atras en ***** Ref:%s-agru:%s fecha:%s   *****" %(w_refer,w_agrupar,w_fec_ini)
+            corte_ids = corte_obj.search([("id", "=", w_id)], limit=1)
 
-#           consul_ids=compras_obj.search([('ano','>=',wano),('semana','>=',wsem),('product_id', '=', w_pro),('agrupado','=',1)], limit=1)
+            val = {
+                "fecha_agrupada": w_fec_agrupa,
+                "agrupado": 1,
+            }
+            corte_ids.write(val)
 
-#             consul_ids=corte_obj.search([('fecha_agrupada','>=',w_fec_ini.strftime("%Y-%m-%d") ),('product_id', '=', w_refer),('agrupado','=',1)], limit=1)
+        # Ahora agrupo por periodo de agrupacion y misma referencia
 
-#             if consul_ids:
-# print "     ----- encontrado agrupado %s ---" %(compras_ids)
-#                w_fec_agrupa=consul_ids.fecha_agrupada
-#             else:
-#                w_fec_agrupa=w_fecha
+        sql = "select product_id, ano, fecha_agrupada fec_ag, sum(cantidad) cant\
+         from sale_mrp_sugerencia_corte_origen \
+         group by product_id, ano, fecha_agrupada"
+        self.env.flush_all()
+        self.env.cr.execute(sql)
+        self.env.invalidate_all()
+        res = self.env.cr.dictfetchall()
+        for r in res:
+            w_cant = float(r["cant"])
+            w_ano = r["ano"]
+            w_refer = r["product_id"]
+            w_fecha_agru = r["fec_ag"]
+            if w_cant is None:
+                w_cant = 0
 
-#             w_fec=datetime.strptime( w_fec_agrupa,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
-#           w_fec_pedido=w_fec-timedelta(w_dias)
-#             w_fec_pedido=w_fec
+            sql2 = "select default_code dc, semana se, dias di, agrupar_en ae, \
+              category ca, agrupado ag, fecha_necesaria fn, fecha_prevista fp, fecha_inicio fi, urgente ur,product_type pt, mp_id, peso \
+              from sale_mrp_sugerencia_corte_origen where product_id = %s and fecha_agrupada= %s order by fecha_necesaria ASC limit 1"
+            self.env.flush_all()
+            self.env.cr.execute(sql2, (w_refer, w_fecha_agru))
+            self.env.invalidate_all()
+            res2 = self.env.cr.dictfetchall()
+            for s in res2:
+                w_default_code = s["dc"]
+                w_dias = s["di"]
+                w_agrupar = s["ae"]
+                if w_agrupar is None:
+                    w_agrupar = 1
+                w_categ = s["ca"]
+                w_agrupado = 1
+                wffen = s["fn"]
+                wffep = s["fp"]
+                wffei = s["fi"]
+                w_urgente = s["ur"]
+                w_product_type = s["pt"]
+                w_mp_id = s["mp_id"]
+                w_peso = s["peso"]
 
-#             if w_fec_pedido<hoy:
-#                w_fec_pedido=hoy
-#              w_fec_agrupa=w_fec_pedido+timedelta(w_dias)
-#                w_fec_agrupa=w_fec_pedido
+                w_fecha_0 = str(wffen)[:10]
+                w_fecha_time = datetime.strptime(
+                    w_fecha_0, "%Y-%m-%d"
+                )  # Traduzco fecha a formato datetime
 
-#             corte_ids=corte_obj.search([('id','=',w_id)], limit=1)
+                #              w_sem=int(w_fecha_time.strftime("%W") )
+                w_sem = w_fecha_time.isocalendar()[1]
+                if w_mp_id is None:
+                    w_mp_id = -1
 
-#             val = {
-#              'fecha_agrupada':w_fec_agrupa,
-#              'agrupado':1,
-#             }
-#             corte_ids.write(val)
-
-# Ahora agrupo por periodo de agrupacion y misma referencia
-
-#         sql="select product_id, ano, fecha_agrupada fec_ag, sum(cantidad) cant\
-#          from sale_mrp_sugerencia_corte_origen \
-#          group by product_id, ano, fecha_agrupada"
-#         self.env.cr.execute(sql)
-#         res= self.env.cr.dictfetchall()
-#         for r in res:
-#             w_cant=float(r['cant'])
-#             w_ano=r['ano']
-#             w_refer=r['product_id']
-#             w_fecha_agru=r['fec_ag']
-#             if w_cant is None:
-#                w_cant=0
-
-#             sql2="select default_code dc, semana se, dias di, agrupar_en ae, \
-#               category ca, agrupado ag, fecha_necesaria fn, fecha_prevista fp, fecha_inicio fi, urgente ur,product_type pt, mp_id, peso \
-#               from sale_mrp_sugerencia_corte_origen where product_id = %s and fecha_agrupada= '%s' order by fecha_necesaria ASC limit 1" %(w_refer, w_fecha_agru )
-#             self.env.cr.execute(sql2)
-#             res2= self.env.cr.dictfetchall()
-#             for s in res2:
-#                w_default_code = s['dc']
-#                w_dias = s['di']
-#                w_agrupar = s['ae']
-#                if w_agrupar is None:
-#                   w_agrupar = 1
-#                w_categ = s['ca']
-#                w_agrupado = 1
-#                wffen = s['fn']
-#                wffep = s['fp']
-#                wffei = s['fi']
-#                w_urgente = s['ur']
-#                w_product_type = s['pt']
-#                w_mp_id = s['mp_id']
-#                w_peso  = s['peso']
-
-#                w_fecha_0 = wffen[:10]
-#                w_fecha_time = datetime.strptime( w_fecha_0,"%Y-%m-%d" )  # Traduzco fecha a formato datetime
-
-#              w_sem=int(w_fecha_time.strftime("%W") )
-#                w_sem=w_fecha_time.isocalendar()[1]
-#                if w_mp_id is None:
-#                   w_mp_id=-1
-
-#             w_estado='pendiente'
-#             w_peso_total=w_cant * w_peso
-#   NULLIF(%s,-1) graba el valor de %s, o null si es -1, que previamente ponemos con un if xxx is None: x = -1
-#             sql="INSERT INTO sale_mrp_sugerencia_corte (default_code, product_id, ano, semana, cantidad, dias ,agrupar_en, \
-#               category, agrupado,  fecha_necesaria, fecha_prevista, fecha_inicio, fecha_agrupada, urgente, state, product_type, mp_id, peso, peso_total) \
-#               VALUES ('%s', %s, %s, %s, %s, %s, NULLIF(%s,-1), %s, %s, '%s', '%s', '%s', '%s', %s, '%s', %s, NULLIF(%s,-1), %s, %s ) "  %(w_default_code, w_refer, w_ano, w_sem, w_cant, w_dias, w_agrupar, w_categ, w_agrupado, wffen, wffep, wffei, w_fecha_agru, w_urgente, w_estado, w_product_type, w_mp_id, w_peso, w_peso_total )
-#             self._cr.execute(sql)
+            w_estado = "pendiente"
+            w_peso_total = w_cant * w_peso
+            #   NULLIF(%s,-1) graba el valor de %s, o null si es -1, que previamente ponemos con un if xxx is None: x = -1
+            sql = "INSERT INTO sale_mrp_sugerencia_corte (default_code, product_id, ano, semana, cantidad, dias ,agrupar_en, \
+              category, agrupado,  fecha_necesaria, fecha_prevista, fecha_inicio, fecha_agrupada, urgente, state, product_type, mp_id, peso, peso_total) \
+              VALUES (%s, %s, %s, %s, %s, %s, NULLIF(%s,-1), %s, %s, %s, %s, %s, %s, %s, %s, %s, NULLIF(%s,-1), %s, %s ) "
+            self.env.flush_all()
+            self._cr.execute(
+                sql,
+                (
+                    w_default_code,
+                    w_refer,
+                    w_ano,
+                    w_sem,
+                    w_cant,
+                    w_dias,
+                    w_agrupar,
+                    w_categ,
+                    w_agrupado,
+                    wffen,
+                    wffep,
+                    wffei,
+                    w_fecha_agru,
+                    w_urgente,
+                    w_estado,
+                    w_product_type,
+                    w_mp_id,
+                    w_peso,
+                    w_peso_total,
+                ),
+            )
+            self.env.invalidate_all()

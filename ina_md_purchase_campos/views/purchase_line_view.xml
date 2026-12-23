@@ -1,48 +1,25 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <!-- Migracion v18: acciones de servidor v10 (ir.values no existe en v18), comentado.
-    <record id="action_archiva_oc" model="ir.actions.server">
-        <field name="name">Archiva OC</field>
-        <field name="type">ir.actions.server</field>
-        <field name="state">code</field>
-        <field name="model_id" ref="purchase.model_purchase_order_line" />
-        <field name="binding_model_id" ref="purchase.model_purchase_order_line" />
-        <field name="code">
+  <!-- v10 ir.values -> v18 binding_model_id -->
+  <record id="action_archiva_oc" model="ir.actions.server">
+    <field name="name">Archiva OC</field>
+    <field name="model_id" ref="purchase.model_purchase_order_line" />
+    <field name="binding_model_id" ref="purchase.model_purchase_order_line" />
+    <field name="state">code</field>
+    <field name="code">
 if records:
     action = records.boton_archiva_oc()
-    if action:
-        action
-        </field>
-    </record>
+    </field>
+  </record>
 
-    <record id="action_archiva_oc_value" model="ir.values">
-        <field name="name">Archiva OC</field>
-        <field name="key">action</field>
-        <field name="key2">client_action_multi</field>
-        <field name="model">purchase.order.line</field>
-        <field name="value"
-               eval="'ir.actions.server,%d' % ref('ina_md_purchase_campos.action_archiva_oc')" />
-    </record>
-
-    <record id="action_borra_oc" model="ir.actions.server">
-        <field name="name">Borra Linea OC</field>
-        <field name="type">ir.actions.server</field>
-        <field name="state">code</field>
-        <field name="model_id" ref="purchase.model_purchase_order_line" />
-        <field name="binding_model_id" ref="purchase.model_purchase_order_line" />
-        <field name="code">
+  <record id="action_borra_oc" model="ir.actions.server">
+    <field name="name">Borra Linea OC</field>
+    <field name="model_id" ref="purchase.model_purchase_order_line" />
+    <field name="binding_model_id" ref="purchase.model_purchase_order_line" />
+    <field name="state">code</field>
+    <field name="code">
 if records:
     records.boton_borra_oc()
-        </field>
-    </record>
-
-    <record id="action_borra_oc_value" model="ir.values">
-        <field name="name">Borra Linea OC</field>
-        <field name="key">action</field>
-        <field name="key2">client_action_multi</field>
-        <field name="model">purchase.order.line</field>
-        <field name="value"
-               eval="'ir.actions.server,%d' % ref('ina_md_purchase_campos.action_borra_oc')" />
-    </record>
--->
+    </field>
+  </record>
 </odoo>

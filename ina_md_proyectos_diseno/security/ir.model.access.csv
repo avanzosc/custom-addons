@@ -4,3 +4,4 @@ access_proyectodis_etapas_user,proyectodis.etapas user,model_proyectodis_etapas,
 access_proyectodis_order_compras_user,proyectodis.order.compras user,model_proyectodis_order_compras,base.group_user,1,1,1,1
 access_proyectodis_docus_user,proyectodis.docus user,model_proyectodis_docus,base.group_user,1,1,1,1
 access_proyectodis_modificaciones_user,proyectodis.modificaciones user,model_proyectodis_modificaciones,base.group_user,1,1,1,1
+access_docu_proydis_ver_user,docu.proydis.ver user,model_docu_proydis_ver,base.group_user,1,1,1,1

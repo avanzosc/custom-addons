@@ -6,3 +6,7 @@ access_order_subcontrata_ruta_user,order.subcontrata.ruta user,model_order_subco
 access_order_subcontrata_lista_user,order.subcontrata.lista user,model_order_subcontrata_lista,base.group_user,1,1,1,1
 access_order_subcontrata_ruta_historia_user,order.subcontrata.ruta.historia user,model_order_subcontrata_ruta_historia,base.group_user,1,1,1,1
 access_order_subcontrata_lista_historia_user,order.subcontrata.lista.historia user,model_order_subcontrata_lista_historia,base.group_user,1,1,1,1
+access_wiz_recep_subcontra_user,wiz.recep.subcontra user,model_wiz_recep_subcontra,base.group_user,1,1,1,1
+access_wiz_listar_osub_user,wiz.listar.osub user,model_wiz_listar_osub,base.group_user,1,1,1,1
+access_wiz_listar_osub_agru_user,wiz.listar.osub.agru user,model_wiz_listar_osub_agru,base.group_user,1,1,1,1
+access_wiz_ruta_nota_user,wiz.ruta.nota user,model_wiz_ruta_nota,base.group_user,1,1,1,1

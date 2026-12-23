@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo>
-  <!-- Migracion v18: fichero v10 comentado (no se carga).
-    <odoo noupdate="1">
-
-        <record id="Secuencia Proyectos Ingenieria" model="ir.sequence">
-            <field name="name">Proyecto Code</field>
-            <field name="code">proyecto.order</field>
-            <field eval="4" name="padding" />
-            <field name="prefix">PY% (y)s</field>
-            <field eval="True" name="use_date_range"/>
-        </record>
-
-    </odoo>
-    -->
+<odoo noupdate="1">
+  <!-- La secuencia se crea solo si no existe una con el mismo codigo: la BD
+       migrada de v10 ya la tiene (con un xml id con espacios). -->
+  <function model="proyecto.order" name="_ina_crear_secuencia" />
 </odoo>

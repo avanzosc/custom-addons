@@ -28,16 +28,12 @@
     </field>
   </record>
 
-  <!-- v10: accion del wizard de recepcion (wizard comentado)
-    <record model="ir.actions.act_window" id="action_wizard_recep_subcontra">
-            <field name="name">Recepcion de linea</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">wiz.recep.subcontra</field>
-            <field name="view_type">form</field>
-            <field name="view_mode">form</field>
-            <field name="target">new</field>
-    </record>
-    -->
+  <record id="action_wizard_recep_subcontra" model="ir.actions.act_window">
+    <field name="name">Recepcion de linea</field>
+    <field name="res_model">wiz.recep.subcontra</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
 
   <record id="ina_order_subcontrata_view" model="ir.ui.view">
     <field name="name">ina.order.subcontrata.view</field>
@@ -45,18 +41,50 @@
     <field name="arch" type="xml">
       <form>
         <header>
-          <!-- v10: botones que llaman a metodos comentados en la migracion
-                    <button name="action_validar" string="Confirmar Orden" type="object" class="oe_highlight"
-                            attrs="{'invisible': [ '|','|', ('lineas_creadas', '=', False ),('state', '!=', 'draft' ),('stock_ok','=', False)  ]}" />
-                    <button name="action_cancelar" states="draft,confirmado" string="Cancelar Orden" type="object" class="oe_highlight"
-                            confirm="Estas seguro que quieres cancelar la orden"  />
-                    <button name="action_cerrar" states="confirmado,parcial" string="Cerrar Orden" type="object" class="oe_highlight"
-                            confirm="Estas seguro que quieres cerrar la orden"  />
-                    <button name="action_crear_linea"  string="Crear Lineas" type="object" class="oe_highlight"
-                            attrs="{'invisible': [('lineas_creadas', '=', True )]}" />
-                    <button name="action_renumerar" states="draft,confirmado,parcial" string="Renumerar Secuencia" type="object" class="oe_highlight" />
-                    <button name="action_assign" states="draft" string="Reservar Stock" type="object" class="oe_highlight"  />
-                    -->
+          <button
+            name="action_validar"
+            string="Confirmar Orden"
+            type="object"
+            class="oe_highlight"
+            invisible="not lineas_creadas or state != 'draft' or not stock_ok"
+          />
+          <button
+            name="action_cancelar"
+            string="Cancelar Orden"
+            type="object"
+            class="oe_highlight"
+            invisible="state not in ('draft', 'confirmado')"
+            confirm="Estas seguro que quieres cancelar la orden"
+          />
+          <button
+            name="action_cerrar"
+            string="Cerrar Orden"
+            type="object"
+            class="oe_highlight"
+            invisible="state not in ('confirmado', 'parcial')"
+            confirm="Estas seguro que quieres cerrar la orden"
+          />
+          <button
+            name="action_crear_linea"
+            string="Crear Lineas"
+            type="object"
+            class="oe_highlight"
+            invisible="lineas_creadas"
+          />
+          <button
+            name="action_renumerar"
+            string="Renumerar Secuencia"
+            type="object"
+            class="oe_highlight"
+            invisible="state not in ('draft', 'confirmado', 'parcial')"
+          />
+          <button
+            name="action_assign"
+            string="Reservar Stock"
+            type="object"
+            class="oe_highlight"
+            invisible="state != 'draft'"
+          />
           <field
             name="state"
             widget="statusbar"
@@ -65,12 +93,14 @@
         </header>
         <sheet>
           <div class="oe_button_box" name="button_box">
-            <!-- v10: metodo action_view_stock_moves comentado
-                        <button string="Traceability" type="object"
-                                name= "action_view_stock_moves"
-                                class="oe_stat_button" icon="fa-arrows-v"
-                                groups="stock.group_stock_user"/>
-                        -->
+            <button
+              string="Traceability"
+              type="object"
+              name="action_view_stock_moves"
+              class="oe_stat_button"
+              icon="fa-arrows-v"
+              groups="stock.group_stock_user"
+            />
           </div>
           <group>
             <group string="Orden de Subcontratacion">
@@ -160,10 +190,20 @@
                   />
                   <field name="editar" column_invisible="1" />
                   <field name="impreso" readonly="1" />
-                  <!-- v10: wizards comentados
-                                    <button name="% (action_wizard_recep_subcontra)d" string="Recepcionar Linea" type="action" icon="fa-truck"  attrs="{'invisible': [('recepcionar', '=', False )]}" groups="ina_mc_permisos.group_inael_calidad_user"  />
-                                    <button name="% (action_wizard_listar_osub)d" string="Listar Orden" type="action" icon="fa-print"  />
-                                    -->
+                  <button
+                    name="%(action_wizard_recep_subcontra)d"
+                    string="Recepcionar Linea"
+                    type="action"
+                    icon="fa-truck"
+                    invisible="not recepcionar"
+                    groups="ina_mc_permisos.group_inael_calidad_user"
+                  />
+                  <button
+                    name="%(ina_mp_subcontra.action_wizard_listar_osub)d"
+                    string="Listar Orden"
+                    type="action"
+                    icon="fa-print"
+                  />
                 </list>
               </field>
               <separator string="Historico de Recepciones" />

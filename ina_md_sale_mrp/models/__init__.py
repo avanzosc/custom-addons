@@ -8,3 +8,4 @@ from . import sale_mrp_sugerencia_subcon
 from . import sale_mrp_sugerencia_corte
 from . import sale_mrp_datos_consumo
 from . import sale_mrp_resumen
+from . import stock_location

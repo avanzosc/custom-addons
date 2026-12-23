@@ -1,35 +1,34 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <!-- Migracion v18: fichero v10 comentado (no se carga).
-    <openerp>
-        <data>
+  <record id="wiz_ov_enviar_email_plazo" model="ir.ui.view">
+    <field name="name">wiz_ov_enviar.email_plazo</field>
+    <field name="model">wiz.ov.enviar.email.plazo</field>
+    <field name="arch" type="xml">
+      <form string="Wizard email Plazo OV">
+        <group string="Copia">
+          <field name="copia_a" />
+        </group>
+        <footer>
+          <button
+            name="enviar_ov_email_plazo"
+            string="Enviar email Plazo"
+            type="object"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-            <record id="wiz_ov_enviar_email_plazo" model="ir.ui.view">
-                <field name="name">wiz_ov_enviar.email_plazo</field>
-                <field name="model">wiz.ov.enviar.email.plazo</field>
-                <field name="arch" type="xml">
-                <form string="Wizard email Confirmar Plazo">
-                    <group string="Copia">
-                        <field name="copia_a" />
-                    </group>
-                    <footer>
-                       <button icon="gtk-execute" name="enviar_ov_email_plazo" string="Enviar email Confirmar Plazo" type="object" class="oe_highlight" />   - >
-                       <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
-                    </footer>
-                </form>
-                </field>
-            </record>
-
-            <record id="action_wiz_ov_enviar_email_plazo" model="ir.actions.act_window">
-                <field name="name">email Confirmacion Plazo OV</field>
-                <field name="type">ir.actions.act_window</field>
-                <field name="res_model">wiz.ov.enviar.email.plazo</field>
-                <field name="view_type">form</field>
-                <field name="view_mode">form</field>
-                <field name="target">new</field>
-            </record>
-
-        </data>
-    </openerp>
-    -->
+  <!-- v10 no tenia binding (se lanzaba desde otro modulo); en v18 se anade
+       al menu Accion del pedido de venta. -->
+  <record id="action_wiz_ov_enviar_email_plazo" model="ir.actions.act_window">
+    <field name="name">email Plazo OV</field>
+    <field name="res_model">wiz.ov.enviar.email.plazo</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="sale.model_sale_order" />
+    <field name="binding_view_types">list,form</field>
+  </record>
 </odoo>
