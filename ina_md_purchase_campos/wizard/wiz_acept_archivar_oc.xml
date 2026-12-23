@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: vista y accion del wizard de archivado, comentado.
+    <record id="view_confirm_archiva_wizard_form" model="ir.ui.view">
+        <field name="name">confirm.archiva.wizard.form</field>
+        <field name="model">confirm.archiva.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirmar archivado">
+                <group>
+                    <label string="¿Estás seguro que quieres archivar esta línea de OC?" colspan="2"/>
+                    <field name="line_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                    <button string="Confirmar" type="object" name="action_confirm" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_confirm_archiva_wizard" model="ir.actions.act_window">
+        <field name="name">Confirmar Archivado</field>
+        <field name="res_model">confirm.archiva.wizard</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_confirm_archiva_wizard_form"/>
+    </record>
+-->
+</odoo>
