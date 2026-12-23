@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="ina_order_subcon_proyec_form" model="ir.ui.view">
+    <field name="name">ina.order.subcon.proyec.form</field>
+    <field name="model">order.subcontrata</field>
+    <field name="inherit_id" ref="ina_mp_subcontra.ina_order_subcontrata_view" />
+    <field name="arch" type="xml">
+      <!-- v10: detras de transfer_id (comentado en ina_mp_subcontra v18,
+                 el modelo stock.transferencia no existe); detras de origen. -->
+      <field name="origen" position="after">
+        <field name="proyecto_id" />
+      </field>
+    </field>
+  </record>
+</odoo>

@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: se muestran los objetos y campos nuevos. Los botones a
+         metodos comentados, los grupos/menus de modulos no disponibles en v18
+         (mrp_plm, ina_md_qc_campos) y zip_id quedan comentados. -->
+  <record id="view_proyecto_order_form" model="ir.ui.view">
+    <field name="name">proyecto.order.form</field>
+    <field name="model">proyecto.order</field>
+    <field name="arch" type="xml">
+      <form string="Proyectos de Ventas">
+        <header>
+          <!-- v10 comentado (views/proyecto_order.xml l.11-18):
+                                    <button name="action_validar" string="Validar Proyecto" states="draft,modificar" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
+                                    <button name="action_cancel" states="draft,validado,desarrollo,done,activo" string="Cancelar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" confirm="Estas seguro ?, pudiera haber OCs, OVs u OFs creadas y/o procesadas" />
+                                    <button name="action_done" states="desarrollo" string="Terminar Proyecto" type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager" />
+                                    <button name="action_activo" states="done" string="Activar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
+                                    <button name="action_fabricado" states="activo" string="Poner Fabricado" type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager" />
+                                    <button name="action_close" states="fabricado" string="Cerrar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
+                                    <button name="action_poner_borrador" states="cancel" string="Volver a Borrador" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
+                                    <button name="action_abrir" states="close,done,activo" string="Volver a Desarrollo" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
+                    -->
+          <field
+            name="state"
+            widget="statusbar"
+            statusbar_visible="draft,ptecomercial,validado,ptecliente,desarrollo,done,activo,fabricado,close"
+          />
+        </header>
+        <sheet>
+          <!-- v10 comentado (views/proyecto_order.xml l.22-38):
+                                    <div class="oe_button_box" name="button_box">
+                                         <button string="Compras Criticas" type="object"
+                                         name= "action_ver_suge_oc"
+                                         class="oe_stat_button" icon="fa-truck" />
+
+                                         <button string="Fabricacion Critica" type="object"
+                                         name= "action_ver_suge_of"
+                                         class="oe_stat_button" icon="fa-industry" />
+
+                                         <button string="Ventas" type="object"
+                                         name= "action_ver_ventas"
+                                         class="oe_stat_button" icon="fa-usd" />
+
+                                         <button string="Fabricacion" type="object"
+                                         name= "action_ver_fabrica"
+                                         class="oe_stat_button" icon="fa-list-alt" />
+                                    </div>
+                    -->
+          <div class="oe_title">
+            <label for="name" />
+            <h1>
+              <field name="name" readonly="1" />
+            </h1>
+          </div>
+          <group col="4">
+            <group string="Proyecto">
+              <field name="proyecto" required="1" />
+              <field name="tipo" required="1" />
+              <field name="trafo_id" />
+              <field name="descripcion" />
+              <field name="resumen" />
+              <field name="cantidad" invisible="1" readonly="1" />
+              <field name="precio" invisible="1" readonly="1" />
+              <field name="product_id" invisible="1" readonly="1" />
+              <field name="mercado" required="1" />
+              <field name="cia_id" invisible="mercado != 'nacional'" />
+              <field name="sintra_ok" />
+              <field name="observa" />
+              <field name="presupuesto_id" />
+              <field name="proy_relacion" />
+            </group>
+            <group string="Datos Cliente">
+              <field name="partner_id" />
+              <field name="pedido_cliente" />
+              <field name="fecha_entrega" widget="date" />
+              <!-- v10 comentado (views/proyecto_order.xml l.67-67):
+                                                   <field name="zip_id" />
+                            -->
+              <field name="direc" />
+              <field name="pvp" />
+              <field name="contacto_name" required="1" />
+              <field name="contacto_email" required="1" />
+              <field name="agente_id" />
+              <field name="agente_email" />
+              <field name="datos_cs_iber" />
+            </group>
+            <group string="Datos Tecnicos">
+              <field name="tension" required="1" />
+              <field name="tension2" invisible="1" />
+              <field
+                name="tension_nominal"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field name="frecuencia" />
+              <field name="motorizacion" invisible="proyecto != 'celdas'" />
+              <field name="moto_tension" invisible="proyecto != 'celdas'" />
+              <field
+                name="rele_proteccion"
+                invisible="proyecto not in ('celdas', 'centros', 'libre')"
+              />
+              <field
+                name="funciones_rele"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field name="fusibles" invisible="proyecto not in ('centros', 'libre')" />
+              <field
+                name="poten_trafo"
+                invisible="proyecto not in ('celdas', 'centros', 'libre')"
+              />
+              <field
+                name="intensidad"
+                invisible="proyecto not in ('celdas', 'centros', 'libre')"
+              />
+              <field name="hormigon" invisible="proyecto not in ('centros', 'libre')" />
+              <field name="tierras" invisible="proyecto not in ('centros', 'libre')" />
+              <field
+                name="alumbrado"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field name="trafo_1" invisible="proyecto not in ('centros', 'libre')" />
+              <field name="trafo_2" invisible="proyecto not in ('centros', 'libre')" />
+              <field name="celdas" invisible="proyecto not in ('centros', 'libre')" />
+            </group>
+            <group string="Otros Datos">
+              <field name="cbt" invisible="proyecto not in ('centros', 'libre')" />
+              <field
+                name="contadores"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field
+                name="enlaces_mt"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field
+                name="enlaces_bt"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field
+                name="equipo_segur"
+                invisible="proyecto not in ('centros', 'libre')"
+              />
+              <field name="create_date" string="Creado el" widget="date" readonly="1" />
+              <field name="create_uid" string="Creado por" readonly="1" />
+              <field name="asignado_id" groups="ina_mc_permisos.group_inael_ot_direc" />
+              <field name="suge_oc" invisible="1" />
+              <field name="suge_of" invisible="1" />
+              <field name="proyecto_modif" />
+              <field name="plano_cli" />
+              <field name="instal_neutro" required="1" />
+              <field name="estudio_cober" />
+              <field name="cobertura" />
+              <field name="mail_estudio_cober" invisible="not estudio_cober" />
+              <!-- v10 comentado (views/proyecto_order.xml l.120-121):
+                                                   <button name="icon_email" string="Enviar eMail" type="object" attrs="{'invisible':['|',('mail_estudio_cober', '=',True  ),('estudio_cober','=', False)]} "
+                                                        icon="fa-envelope-o" />
+                            -->
+            </group>
+            <group string="Gestion Comercial">
+              <field name="plano_envi" />
+              <field name="fecha_envio" widget="date" />
+              <field name="planos_acep" />
+              <field name="fecha_acept" widget="date" />
+              <field name="material_clien" />
+              <field name="pendiete_comercial" />
+              <field name="fto_voltaico" />
+              <field name="rcarg_vehiulos" />
+            </group>
+          </group>
+          <notebook>
+            <page string="Producto Final" name="producto_final">
+              <field
+                name="line_final_ids"
+                readonly="state in ('fabricado', 'close', 'cancel')"
+              >
+                <list string="Producto Final" editable="bottom">
+                  <field name="product_id" />
+                  <field name="cantidad" />
+                  <field name="precio" />
+                  <field name="order_ven_id" />
+                  <field name="order_fab_id" />
+                  <field name="order_sub_id" />
+                  <field name="fabricado" />
+                </list>
+              </field>
+            </page>
+            <page string="Compras Criticas" name="compras_criticas">
+              <!-- v10 comentado (views/proyecto_order.xml l.150-154):
+                                                    <button name="action_crea_sug_oc" string="Crear Sugerencias"
+                                                            help="Crear sugerencias de compras criticas"
+                                                            type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager"
+                                                            attrs="{'invisible': [('suge_oc', '=', True)]}"
+                                                            />
+                            -->
+              <field name="line_compras_ids">
+                <list string="Productos" editable="bottom">
+                  <field name="product_id" readonly="suger_creada" />
+                  <field name="product_qty" readonly="suger_creada" />
+                  <field name="suger_creada" readonly="suger_creada" />
+                  <field name="fecha_acti" widget="date" readonly="suger_creada" />
+                  <field name="order_id" readonly="suger_creada" />
+                  <field
+                    name="create_date"
+                    string="Creado el"
+                    widget="date"
+                    readonly="suger_creada"
+                  />
+                </list>
+              </field>
+            </page>
+            <page string="Fabricacion Critica" name="fabricacion_critica">
+              <!-- v10 comentado (views/proyecto_order.xml l.167-171):
+                                                    <button name="action_crea_sug_of" string="Crear Sugerencias"
+                                                            help="Crear sugerencias de fabricacion critica"
+                                                            type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager"
+                                                            attrs="{'invisible': [('suge_of', '=', True)]}"
+                                                            />
+                            -->
+              <field name="line_fabrica_ids">
+                <list string="Productos" editable="bottom">
+                  <field name="product_id" />
+                  <field name="product_qty" />
+                  <field name="suger_creada" />
+                  <field name="order_id" />
+                  <field name="create_date" string="Creado el" widget="date" />
+                </list>
+              </field>
+            </page>
+            <page string="Documentacion" name="documentacion">
+              <field name="line_documen_ids">
+                <list string="Documentos" editable="bottom">
+                  <field name="fichero" />
+                  <!-- v10 comentado (views/proyecto_order.xml l.187-187):
+                                                                   <button type="object" name="action_ver_docu" string="Descargar Documento" icon="fa-download"  attrs="{'invisible': [('existe_fichero', '=', False )]}"/>
+                                    -->
+                  <field name="carpeta" readonly="1" />
+                  <field name="existe_fichero" decoration-danger="not existe_fichero" />
+                  <field name="nota" />
+                </list>
+              </field>
+            </page>
+            <page
+              string="Datos CS Iberdrola"
+              name="datos_cs_iberdrola"
+              invisible="not datos_cs_iber"
+            >
+              <field name="line_datoscs_ids">
+                <list string="Datos CS Iberdrola" editable="bottom">
+                  <field name="product_id" />
+                  <field name="marca" />
+                  <field name="mac" />
+                  <field name="num_serie" />
+                </list>
+              </field>
+            </page>
+            <page string="Modificaciones" name="modificaciones">
+              <field
+                name="line_modifi_ids"
+                readonly="state in ('fabricado', 'close', 'cancel')"
+              >
+                <list string="Modificaciones" editable="bottom">
+                  <field name="modificacion" />
+                  <field name="causa" />
+                  <field
+                    name="create_date"
+                    string="Creado el"
+                    widget="date"
+                    readonly="1"
+                  />
+                  <field name="create_uid" string="Creado por" readonly="1" />
+                  <field name="aceptada" readonly="1" />
+                  <!-- v10 comentado (views/proyecto_order.xml l.215-218):
+                                                                    <button type="object" name="action_poner_ok_modif" string="Aceptar la modificacion"
+                                                                        attrs="{'invisible': [('aceptada', '=', True) ]}"  icon="fa-thumbs-up"  groups="ina_mc_permisos.group_inael_ot_direc"  />
+                                                                    <button type="object" name="action_poner_nook_modif" string="No aceptar modificacion"
+                                                                        attrs="{'invisible': [('aceptada', '=', False) ]}"  icon="fa-thumbs-down"  groups="ina_mc_permisos.group_inael_ot_direc"  />
+                                    -->
+                  <field name="aceptada_causa" />
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter />
+      </form>
+    </field>
+  </record>
+
+  <record id="view_proyecto_order_tree" model="ir.ui.view">
+    <field name="name">proyecto.order.tree</field>
+    <field name="model">proyecto.order</field>
+    <field name="arch" type="xml">
+      <list decoration-muted="state == 'cancel'" string="Proyectos Ventas">
+        <field name="name" />
+        <field name="proyecto" />
+        <field name="product_id" column_invisible="1" />
+        <field name="tension" />
+        <field name="trafo_id" />
+        <field name="resumen" />
+        <field name="proy_relacion" />
+        <field name="mercado" />
+        <field name="partner_id" />
+        <field name="pvp" />
+        <field name="cia_id" />
+        <field name="asignado_id" />
+        <field name="create_date" string="Creado el" widget="date" readonly="1" />
+        <field name="fecha_entrega" widget="date" readonly="1" />
+        <field name="state" />
+      </list>
+    </field>
+  </record>
+
+  <record id="view_proyecto_order_filter" model="ir.ui.view">
+    <field name="name">proyecto.order.list.select</field>
+    <field name="model">proyecto.order</field>
+    <field name="arch" type="xml">
+      <search string="Proyecto Ventas">
+        <!-- Muestra todos los proyectos relacionados a la hora de buscar -->
+        <field
+          name="name"
+          string="Proyecto numero"
+          filter_domain="['|', ('name', 'ilike', self), ('proy_relacion', 'ilike', self)]"
+        />
+        <field name="proyecto" string="Tipologia" />
+        <field name="partner_id" string="Partner" />
+        <field name="cia_id" string="Cia" />
+        <field name="mercado" string="Mercado" />
+        <field name="state" string="Estado" />
+        <field name="trafo_id" />
+        <field name="pedido_cliente" />
+        <field name="proy_relacion" />
+        <separator />
+        <filter
+          name="draft"
+          string="Borrador"
+          domain="[('state', '=', 'draft')]"
+          help="Borrador"
+        />
+        <filter
+          name="ptecomercial"
+          string="Pte Comercial"
+          domain="[('state', '=', 'ptecomercial')]"
+        />
+        <filter
+          name="validado"
+          string="Pte Planos"
+          domain="[('state', '=', 'validado')]"
+        />
+        <filter
+          name="ptecliente"
+          string="Pte de cliente"
+          domain="[('state', '=', 'ptecliente')]"
+        />
+        <filter
+          name="desarrollo"
+          string="En Desarrollo "
+          domain="[('state', '=', 'desarrollo')]"
+        />
+        <filter name="done" string="Terminados" domain="[('state', '=', 'done')]" />
+        <filter name="activo" string="Activos" domain="[('state', '=', 'activo')]" />
+        <filter
+          name="fabricado"
+          string="Fabricados"
+          domain="[('state', '=', 'fabricado')]"
+        />
+        <filter name="close" string="Cerrados" domain="[('state', '=', 'close')]" />
+        <filter
+          name="modificar"
+          string="Pte. Modificar"
+          domain="[('state', '=', 'modificar')]"
+        />
+        <separator />
+        <filter
+          name="nacional"
+          string="Nacional"
+          domain="[('mercado', '=', 'nacional')]"
+        />
+        <filter
+          name="exporta"
+          string="Exportacion"
+          domain="[('mercado', '=', 'exporta')]"
+        />
+        <separator />
+        <filter
+          name="cs_iberdrola"
+          string="Con CS Iberdrola"
+          domain="[('datos_cs_iber', '=', True)]"
+        />
+        <group expand="0" string="Group By">
+          <filter name="group_state" string="Estado" context="{'group_by': 'state'}" />
+          <filter
+            name="group_proyecto"
+            string="Tipologia"
+            context="{'group_by': 'proyecto'}"
+          />
+          <filter
+            name="group_mercado"
+            string="Mercado"
+            context="{'group_by': 'mercado'}"
+          />
+          <filter
+            name="group_partner"
+            string="Partner"
+            context="{'group_by': 'partner_id'}"
+          />
+          <filter
+            name="group_tipo"
+            string="Externo/Interno"
+            context="{'group_by': 'tipo'}"
+          />
+          <filter name="group_cia" string="Cia" context="{'group_by': 'cia_id'}" />
+          <filter
+            name="group_asignado"
+            string="Asignado a"
+            context="{'group_by': 'asignado_id'}"
+          />
+          <filter
+            name="group_create_uid"
+            string="Creado por"
+            context="{'group_by': 'create_uid'}"
+          />
+          <filter
+            name="group_fecha_entrega"
+            string="Fecha entrega"
+            context="{'group_by': 'fecha_entrega'}"
+          />
+          <filter
+            name="group_proy_relacion"
+            string="Proyecto Relacionado"
+            context="{'group_by': 'proy_relacion'}"
+          />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_proyecto_order" model="ir.actions.act_window">
+    <field name="name">Proyecto de Ventas</field>
+    <field name="res_model">proyecto.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="search_view_id" ref="view_proyecto_order_filter" />
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+                Click para comenzar nueva tender.
+            </p>
+    </field>
+  </record>
+
+  <!-- v10: menus en PLM (mrp_plm, Enterprise) y en Calidad
+         (ina_md_qc_campos): no disponibles en v18. -->
+  <!-- v10 comentado (views/proyecto_order.xml l.324-334):
+        <menuitem
+            id="menu_mrp_plm_proyectos"
+            name="Proyectos"
+            parent="mrp_plm.menu_mrp_plm_root"
+            sequence="5"/>
+       <menuitem
+          id="ina_menu_proyecto_order_plm"
+          name="Proyectos de Ventas"
+          action="action_proyecto_order"
+          parent="menu_mrp_plm_proyectos"
+          sequence="100"/>
+    -->
+  <!-- v10: parent="sales_team.menu_sales" (no existe en v18). -->
+  <menuitem
+    id="ina_menu_proyecto_order_ven"
+    name="Proyectos de Ventas"
+    action="action_proyecto_order"
+    parent="sale.sale_order_menu"
+    sequence="12"
+  />
+  <!-- v10 comentado (views/proyecto_order.xml l.343-351):
+        <menuitem name="Ingenieria"
+                  parent="ina_md_qc_campos.ina_qc_menu"
+                  id="ina_qc_ingenieria"
+                  sequence="38" />
+        <menuitem
+          name="Proyectos de Ventas"
+          action="action_proyecto_order"
+          id="ina_menu_proyecto_order_cali"
+          parent="ina_qc_ingenieria" sequence="10"/>
+    -->
+</odoo>

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: colores bg_color/fg_color pasan a decoration-*.
+         product_type comentado (product.product.type no migrado). -->
+  <record id="ina_proyecto_compra_critica_tree_view" model="ir.ui.view">
+    <field name="name">ina.proyecto.compra.critica.tree.view</field>
+    <field name="model">proyecto.sugerencia.critica.compra</field>
+    <field name="arch" type="xml">
+      <list string="Sugerencias Criticas de Compras" editable="top">
+        <field name="proyecto_id" />
+        <field name="estado_proyecto" />
+        <field
+          name="product_id"
+          decoration-danger="fecha_prevista and fecha_necesaria and fecha_prevista &gt;= fecha_necesaria"
+        />
+        <field name="ano" />
+        <field name="semana" />
+        <field
+          name="fecha_necesaria"
+          string="F.Necesaria"
+          widget="date"
+          decoration-info="ano &gt; 0"
+        />
+        <field
+          name="fecha_prevista"
+          string="F.Entrega"
+          widget="date"
+          decoration-danger="fecha_prevista and fecha_necesaria and fecha_prevista &gt;= fecha_necesaria"
+        />
+        <field name="dias" string="Dias" />
+        <field name="category" column_invisible="1" />
+        <!-- v10 comentado (views/proyecto_suger_critica.xml l.18-18):
+                                        <field name="product_type" invisible="1" />
+                -->
+        <field name="partner_id" />
+        <field name="cantidad" string="Cantidad" decoration-warning="ano &gt; 0" />
+        <field name="cant_minima" />
+        <field name="precio_unit" />
+        <field name="coste" />
+        <field name="stock_seguridad" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="tender_creada" />
+        <field name="state" decoration-success="state == 'pendiente'" />
+      </list>
+    </field>
+  </record>
+
+  <record id="ina_proyecto_compra_critica_search_view" model="ir.ui.view">
+    <field name="name">ina.proyecto.compra.critica.search.view</field>
+    <field name="model">proyecto.sugerencia.critica.compra</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Criticas Compras">
+        <field name="proyecto_id" />
+        <field name="product_id" string="Producto" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="partner_id" />
+        <field name="ano" />
+        <filter
+          name="com_ptes"
+          string="Pendientes"
+          domain="[('state', '=', 'pendiente')]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <!-- v10 agrupaba por 'proyecto' (no existe): proyecto_id. -->
+          <filter
+            name="group_proyecto"
+            string="Proyecto"
+            context="{'group_by': 'proyecto_id'}"
+          />
+          <filter
+            name="group_product"
+            string="Producto"
+            context="{'group_by': 'product_id'}"
+          />
+          <filter
+            name="group_semana"
+            string="Semana"
+            context="{'group_by': 'semana'}"
+          />
+          <filter
+            name="group_category"
+            string="Categoria"
+            context="{'group_by': 'category'}"
+          />
+          <filter
+            name="group_partner"
+            string="Partner"
+            context="{'group_by': 'partner_id'}"
+          />
+          <filter name="group_state" string="Estado" context="{'group_by': 'state'}" />
+          <!-- v10 comentado (views/proyecto_suger_critica.xml l.56-56):
+                                            <filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
+                    -->
+          <filter name="group_ano" string="Año" context="{'group_by': 'ano'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="ina_proyecto_fabric_critica_tree_view" model="ir.ui.view">
+    <field name="name">ina.proyecto.fabric.critica.tree.view</field>
+    <field name="model">proyecto.sugerencia.critica.fabrica</field>
+    <field name="arch" type="xml">
+      <list string="Sugerencias Critica de Fabricacion" editable="top">
+        <field name="proyecto_id" />
+        <field
+          name="product_id"
+          decoration-danger="fecha_prevista and fecha_necesaria and fecha_prevista &gt;= fecha_necesaria"
+        />
+        <field name="ano" />
+        <field name="semana" />
+        <field
+          name="fecha_necesaria"
+          string="F.Necesaria"
+          widget="date"
+          decoration-info="ano &gt; 0"
+        />
+        <field
+          name="fecha_prevista"
+          string="F.Entrega"
+          widget="date"
+          decoration-danger="fecha_prevista and fecha_necesaria and fecha_prevista &gt;= fecha_necesaria"
+        />
+        <field name="dias" string="Dias" />
+        <field name="category" />
+        <!-- v10 comentado (views/proyecto_suger_critica.xml l.76-76):
+                                        <field name="product_type" />
+                -->
+        <field name="cantidad" string="Cantidad" decoration-warning="ano &gt; 0" />
+        <field name="coste" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="state" decoration-success="state == 'pendiente'" />
+      </list>
+    </field>
+  </record>
+
+  <record id="ina_proyecto_fabric_critica_search_view" model="ir.ui.view">
+    <field name="name">ina.proyecto.fabric.critica.search.view</field>
+    <field name="model">proyecto.sugerencia.critica.fabrica</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Criticas fabrics">
+        <field name="proyecto_id" />
+        <field name="product_id" string="Producto" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="ano" />
+        <filter
+          name="com_ptes"
+          string="Pendientes"
+          domain="[('state', '=', 'pendiente')]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter
+            name="group_proyecto"
+            string="Proyecto"
+            context="{'group_by': 'proyecto_id'}"
+          />
+          <filter
+            name="group_product"
+            string="Producto"
+            context="{'group_by': 'product_id'}"
+          />
+          <filter
+            name="group_semana"
+            string="Semana"
+            context="{'group_by': 'semana'}"
+          />
+          <filter
+            name="group_category"
+            string="Categoria"
+            context="{'group_by': 'category'}"
+          />
+          <filter name="group_state" string="Estado" context="{'group_by': 'state'}" />
+          <!-- v10 comentado (views/proyecto_suger_critica.xml l.107-107):
+                                            <filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
+                    -->
+          <filter name="group_ano" string="Año" context="{'group_by': 'ano'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_proyecto_compra_critica" model="ir.actions.act_window">
+    <field name="name">Sug. Compras Criticas</field>
+    <field name="res_model">proyecto.sugerencia.critica.compra</field>
+    <field name="view_mode">list</field>
+    <field name="context">{"search_default_com_ptes": 1}</field>
+  </record>
+  <menuitem
+    id="sale_sugcompra_critica_menu"
+    name="Sug. Compras Criticas"
+    parent="ina_md_sale_mrp.ina_menu_sale_mrp_sugerencias"
+    action="action_proyecto_compra_critica"
+    sequence="10"
+  />
+
+  <record id="action_proyecto_fabric_critica" model="ir.actions.act_window">
+    <field name="name">Sug. Fabricacion Critica</field>
+    <field name="res_model">proyecto.sugerencia.critica.fabrica</field>
+    <field name="view_mode">list</field>
+    <field name="context">{"search_default_com_ptes": 1}</field>
+  </record>
+  <menuitem
+    id="sale_sugfabric_critica_menu"
+    name="Sug. Fabricacion Critica"
+    parent="ina_md_sale_mrp.ina_menu_sale_mrp_sugerencias"
+    action="action_proyecto_fabric_critica"
+    sequence="11"
+  />
+</odoo>
