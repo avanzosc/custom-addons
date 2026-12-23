@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: wizard comentado (no se carga).
+
+
+        <record id="wiz_import_sale_mps" model="ir.ui.view">
+            <field name="name">wiz_import_sale_mps_form</field>
+            <field name="model">wiz.import.sale.mps</field>
+            <field name="arch" type="xml">
+            <form string="Wizard para Importar MPS">
+                <group string="Importar MPS" >
+                   <field name="borrar" />
+                </group>
+                <label string="Recuerda que el fichero tendra referencia;ano;semana;cantidad " />
+                <label string="y el fichero sera importar_mps.csv y se guarda en comun/odoo/planificacion " />
+                <label string="   "  />
+                <footer>
+                   <button icon="gtk-execute" name="boton_crear_mps" string="Grabar en MPS" type="object" class="oe_highlight" />
+                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
+                </footer>
+            </form>
+            </field>
+        </record>
+       <act_window name="Importar MPS" res_model="wiz.import.sale.mps"
+            src_model="sale.mps" view_mode="form" target="new"
+            multi="True" key2="client_action_multi" id="action_wiz_import_sale_mps" />
+
+
+-->
+</odoo>

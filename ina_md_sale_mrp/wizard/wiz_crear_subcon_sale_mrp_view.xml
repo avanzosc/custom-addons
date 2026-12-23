@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: wizard comentado (no se carga).
+
+
+        <record id="wiz_crear_subcon_sale_mrp" model="ir.ui.view">
+            <field name="name">wiz_crear_subcon_sale_mrp_form</field>
+            <field name="model">wiz.crear.subcon.sale.mrp</field>
+            <field name="arch" type="xml">
+            <form string="Wizard para Crear Orden Subcontratacion">
+                <group string="Sugerencias" >
+		   <field name="fecha_pedido" class="oe_inline" />
+                </group>
+                <footer>
+                   <button icon="gtk-execute" name="action_crear_subcon" string="Crear Orden" type="object" class="oe_highlight" />   - ->
+                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
+                </footer>
+            </form>
+            </field>
+        </record>
+
+        <record id="action_wiz_crear_subcon_sale_mrp" model="ir.actions.act_window">
+            <field name="name">Crear Subcon</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">wiz.crear.subcon.sale.mrp</field>
+            <field name="view_type">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+<!- - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - ->
+        <act_window id="action_wiz_crear_subcon_sale_mrp"
+            multi="True"
+            key2="client_action_multi" name="Crear Orden Subcontratacion"
+            res_model="wiz.crear.subcon.sale.mrp" src_model="sale.mrp.sugerencia.subcon"
+            view_mode="form" target="new" view_type="form" />
+<!- -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - ->
+
+-->
+</odoo>

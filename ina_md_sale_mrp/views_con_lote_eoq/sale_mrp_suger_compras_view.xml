@@ -1,0 +1,284 @@
+<?xml version="1.0" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="ina_sale_mrp_sugcompra_origen_search_view">
+      <field name="name">ina.sale.mrp.sugcompra.origen.search.view</field>
+      <field name="model">sale.mrp.sugerencia.compra.origen</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Sugerencias Compras por Origen">
+          <field name="product_id" string="Producto" />
+          <field name="product_id_origen" string="Producto Origen" />
+          <field name="origen" />
+          <field name="semana" />
+          <field name="category" />
+          <field name="product_type" />
+          <field name="partner_id" />
+          <field name="responsable_compras" />
+          <field name="ano" />
+          <filter
+            name="com_ptes"
+            string="Pendientes"
+            domain="[('state','=' ,'pendiente')]"
+          />
+          <filter
+            name="com_urgentes"
+            string="Urgentes"
+            domain="[('urgente','=' ,True)]"
+          />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter string="Origen" context="{'group_by':'origen'}" />
+            <filter string="Semana" context="{'group_by':'semana'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+            <filter string="Partner" domain="[]" context="{'group_by':'partner_id'}" />
+            <filter
+              string="Responsable de compras"
+              domain="[]"
+              context="{'group_by':'responsable_compras'}"
+            />
+            <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+            <filter
+              string="Linea Producto"
+              domain="[]"
+              context="{'group_by':'product_type'}"
+            />
+            <filter string="Fecha Pedido" context="{'group_by':'fecha_pedido'}" />
+            <filter string="Año" context="{'group_by':'ano'}" />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugcompra_origen_tree_view">
+      <field name="name">ina.sale.mrp.sugcompra.origen.tree.view</field>
+      <field name="model">sale.mrp.sugerencia.compra.origen</field>
+      <field name="arch" type="xml">
+        <tree string="Sugerencias de Compra por Origen" editable="top">
+          <field name="origen" />
+          <field name="product_id_origen" />
+          <field name="default_code" invisible="1" />
+          <field
+            name="product_id"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="ano" readonly="1" />
+          <field name="semana" readonly="1" />
+          <field
+            name="fecha_necesaria"
+            readonly="1"
+            string="F.Necesaria"
+            widget="date"
+            bg_color="lightskyblue:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field
+            name="fecha_prevista"
+            readonly="1"
+            string="F.Entrega"
+            widget="date"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="semana_entrega" string="Sem. Ent" />
+          <field
+            name="fecha_pedido"
+            readonly="1"
+            string="F.Pedido"
+            widget="date"
+            invisible="1"
+          />
+          <field
+            name="fecha_agrupada"
+            readonly="1"
+            string="F.Agrupada"
+            widget="date"
+            invisible="1"
+          />
+          <field name="fecha_actual" invisible="1" widget="date" />
+          <field name="dias" readonly="1" string="Dias" />
+          <field name="agrupar_en" readonly="1" string="Agrupar" />
+          <field name="category" invisible="1" />
+          <field name="product_type" invisible="1" />
+          <field name="partner_id" />
+          <field
+            name="cantidad"
+            string="Cantidad"
+            bg_color="#EEEFAF:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field name="cant_minima" readonly="1" />
+          <field name="precio_unit" />
+          <field name="coste" readonly="1" />
+          <field name="stock_seguridad" readonly="1" />
+          <field name="stock_real" readonly="1" />
+          <field name="cobertura_meses" readonly="1" />
+          <field name="ent_previs" />
+          <field name="sal_previs" />
+          <field name="stock_virtu" />
+          <field name="responsable_compras" string="Rpble" />
+
+          <field name="urgente" invisible="1" />
+          <field
+            name="state"
+            bg_color="#D0E9AE:state=='pendiente';"
+            fg_color="black:state=='pendiente';"
+          />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugcompra_search_view">
+      <field name="name">ina.sale.mrp.sugcompra.search.view</field>
+      <field name="model">sale.mrp.sugerencia.compra</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Sugerencias Compras">
+          <field name="product_id" string="Producto" />
+          <field name="semana" />
+          <field name="category" />
+          <field name="partner_id" />
+          <field name="responsable_compras" />
+          <field name="product_type" />
+          <field name="ano" />
+          <filter
+            name="com_ptes"
+            string="Pendientes"
+            domain="[('state','=' ,'pendiente')]"
+          />
+          <filter
+            name="com_urgentes"
+            string="Urgentes"
+            domain="[('urgente','=' ,True)]"
+          />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter string="Semana" context="{'group_by':'semana'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+            <filter string="Partner" domain="[]" context="{'group_by':'partner_id'}" />
+            <filter
+              string="Responsable de compras"
+              domain="[]"
+              context="{'group_by':'responsable_compras'}"
+            />
+            <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+            <filter
+              string="Linea Producto"
+              domain="[]"
+              context="{'group_by':'product_type'}"
+            />
+            <filter string="Fecha Pedido" context="{'group_by':'fecha_pedido'}" />
+            <filter string="Año" context="{'group_by':'ano'}" />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugcompra_tree_view">
+      <field name="name">ina.sale.mrp.sugcompra.tree.view</field>
+      <field name="model">sale.mrp.sugerencia.compra</field>
+      <field name="arch" type="xml">
+        <tree string="Sugerencias de Compra" editable="top">
+          <field name="default_code" invisible="1" />
+          <field
+            name="product_id"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="ano" readonly="1" />
+          <field name="semana" readonly="1" />
+          <field
+            name="fecha_necesaria"
+            readonly="1"
+            string="F.Necesaria"
+            widget="date"
+            bg_color="lightskyblue:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field
+            name="fecha_prevista"
+            readonly="1"
+            string="F.Entrega"
+            widget="date"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="semana_entrega" string="Sem. Ent" />
+          <field
+            name="fecha_pedido"
+            readonly="1"
+            string="F.Pedido"
+            widget="date"
+            invisible="1"
+          />
+          <field
+            name="fecha_agrupada"
+            readonly="1"
+            string="F.Agrupada"
+            widget="date"
+            invisible="1"
+          />
+          <field name="fecha_actual" readonly="1" invisible="1" widget="date" />
+          <field name="dias" readonly="1" string="Dias" />
+          <field name="agrupar_en" readonly="1" string="Agrupar" />
+          <field name="category" readonly="1" invisible="1" />
+          <field name="product_type" readonly="1" invisible="1" />
+          <field name="partner_id" />
+          <field
+            name="cantidad"
+            string="Cantidad"
+            bg_color="#EEEFAF:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field name="cant_minima" readonly="1" />
+          <field name="precio_unit" />
+          <field name="coste" readonly="1" />
+          <field name="stock_seguridad" readonly="1" />
+          <field name="stock_real" readonly="1" />
+          <field name="cobertura_meses" readonly="1" />
+          <field name="ent_previs" />
+          <field name="sal_previs" />
+          <field name="stock_virtu" />
+          <field name="responsable_compras" string="Rpble" />
+          <field name="urgente" invisible="1" />
+          <field
+            name="state"
+            bg_color="#D0E9AE:state=='pendiente';"
+            fg_color="black:state=='pendiente';"
+          />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_sugcompra_origen">
+      <field name="name">Sug. Compra Origen</field>
+      <field name="res_model">sale.mrp.sugerencia.compra.origen</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+      <field name="context">{"search_default_com_ptes":1,"default_com_ptes":1}</field>
+    </record>
+    <menuitem
+      id="sale_sugcompra_origen_datos_option_view"
+      name="Sug. Compra Origen"
+      parent="ina_menu_sale_mrp_sugerencias"
+      action="action_sale_mrp_sugcompra_origen"
+      sequence="30"
+    />
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_sugcompra">
+      <field name="name">Sug. Compra Agrupada</field>
+      <field name="res_model">sale.mrp.sugerencia.compra</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+      <field name="context">{"search_default_com_ptes":1,"default_com_ptes":1}</field>
+    </record>
+    <menuitem
+      id="sale_sugcompra_datos_option_view"
+      name="Sug. Compra Agrupada"
+      parent="ina_menu_sale_mrp_sugerencias"
+      action="action_sale_mrp_sugcompra"
+      sequence="35"
+    />
+  </data>
+</openerp>

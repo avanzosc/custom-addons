@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="ina_md_sale_mrp_tree_view">
+      <field name="name">ina.md.sale.mrp..tree.view</field>
+      <field name="model">sale.mrp</field>
+      <field name="arch" type="xml">
+        <tree string="MRP multinivel" editable="bottom">
+          <field name="tipo" />
+          <field name="origen" />
+          <field name="nivel" />
+          <field name="parent_id" invisible="1" />
+          <field name="default_code" />
+          <field name="product_id" />
+          <field name="product_id_ov" />
+          <field name="partner_id" />
+          <field name="categ_id" invisible="1" />
+          <field name="tipo_producto" invisible="1" />
+          <field name="fecha_confirmada" string="Fecha planificada" widget="date" />
+          <field name="ano" invisible="1" />
+          <field name="semana" />
+          <field name="cantidad_ldm" />
+          <field name="can_exis" />
+          <field name="consumo_ini_des" />
+          <field name="can_ocs" />
+          <field name="can_ovs" />
+          <field name="can_mps" />
+          <field name="can_tot_hijos" />
+          <field name="can_neto_ovta" invisible="1" />
+          <field name="can_neto_mps" invisible="1" />
+          <field name="pte_compra" invisible="1" />
+          <field name="cantidad" string="Qty en OV" />
+          <field name="cantidad_st" string="Cons. Exist." />
+          <field name="cantidad_oc" string="Cons. OC" />
+          <field name="cantidad_su" string="Cons. SU" />
+          <field name="cantidad_of" string="Cons. OF" />
+          <field name="neto_ex" />
+          <field name="necesidad" />
+        </tree>
+      </field>
+    </record>
+    <record model="ir.ui.view" id="ina_md_sale_mrp_search_view">
+      <field name="name">ina.md.sale.mrp.search.view</field>
+      <field name="model">sale.mrp</field>
+      <field name="arch" type="xml">
+        <search string="Filtros MRP Ventas">
+          <field name="product_id" />
+          <separator />
+          <field name="product_id_ov" />
+          <separator />
+          <field name="partner_id" />
+          <separator />
+          <field name="categ_id" />
+          <separator />
+          <field name="origen" />
+          <separator />
+          <filter
+            name="necesidad"
+            string="Necesidad"
+            domain="[('necesidad', '!=',0)]"
+          />
+          <separator />
+          <filter
+            name="comprados"
+            string="Comprados"
+            domain="[('tipo_producto', '=','comprado')]"
+          />
+          <filter
+            name="fabricados"
+            string="Fabricados"
+            domain="[('tipo_producto', '=','fabricado')]"
+          />
+          <filter
+            name="subcontratados"
+            string="Subcontratados"
+            domain="[('tipo_producto', '=','subcontratado')]"
+          />
+          <filter
+            name="laser"
+            string="Corte Laser"
+            domain="[('tipo_producto', '=','corte')]"
+          />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Origen" context="{'group_by':'origen'}" />
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter
+              string="Producto Origen"
+              domain="[]"
+              context="{'group_by':'product_id_ov'}"
+            />
+            <filter string="Cliente" domain="[]" context="{'group_by':'partner_id'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'categ_id'}" />
+            <filter string="Semana" domain="[]" context="{'group_by':'semana'}" />
+            <filter
+              string="Tipo Producto"
+              domain="[]"
+              context="{'group_by':'tipo_producto'}"
+            />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_view">
+      <field name="name">Explosion MRP de ventas multinivel</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="res_model">sale.mrp</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+      id="ina_menu_sale_mrp"
+      name="MRP Ventas"
+      parent="ina_mp_mrp_sugerido.menu_mrp_root"
+      groups="base.group_user"
+      sequence="16"
+    />
+    <menuitem
+      id="ina_menu_sale_mrp_sugerencias"
+      name="MRP Ventas/Sugerencias"
+      parent="ina_mp_mrp_sugerido.menu_mrp_root"
+      groups="base.group_user"
+      sequence="17"
+    />
+    <menuitem
+      action="action_sale_mrp_view"
+      name="Explosion MRP Multinivel"
+      id="md_sale_mrp_menu"
+      parent="ina_menu_sale_mrp"
+      sequence="10"
+    />
+  </data>
+</openerp>

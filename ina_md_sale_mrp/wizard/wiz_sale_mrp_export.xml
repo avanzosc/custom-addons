@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: wizard comentado (no se carga).
+
+
+        <record id="wiz_sale_mrp_export_form" model="ir.ui.view">
+            <field name="name">wiz_sale_mrp_export_form</field>
+            <field name="model">wiz.sale.mrp.export</field>
+            <field name="arch" type="xml">
+            <form string="Wizard para Exportar MRP / Ventas">
+              <group >
+                 <label string="Exportar MRP / Ventas en comun/odoo/planificacion" />
+              </group>
+              <group colspan="4" col="6" >
+                <footer>
+                   <button icon="gtk-execute" name="exporta_mrp" string="Exportar MRP" type="object" class="oe_highlight" />
+                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
+                </footer>
+              </group>
+            </form>
+            </field>
+        </record>
+
+
+<!- - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - ->
+        <act_window id="action_wiz_sale_mrp_export"
+            key2="client_action_multi" name="Exportar MRP/Ventas"
+            res_model="wiz.sale.mrp.export" src_model="sale.mrp"
+            view_mode="form" target="new" view_type="form" />
+<!- -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - ->
+
+
+-->
+</odoo>

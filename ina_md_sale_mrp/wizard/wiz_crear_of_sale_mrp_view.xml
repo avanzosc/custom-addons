@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: wizard comentado (no se carga).
+
+
+        <record id="wiz_crear_of_sale_mrp" model="ir.ui.view">
+            <field name="name">wiz_crear_of_sale_mrp_form</field>
+            <field name="model">wiz.crear.of.sale.mrp</field>
+            <field name="arch" type="xml">
+            <form string="Wizard para Crear Ord. Fabrica">
+                <group string="Sugerencias" >
+		   <field name="fecha_orden" class="oe_inline" />
+                </group>
+                <label string="Se buscaran OF en estado Confirmado(borrador), para la semana de inicio de OF " />
+                <label string="Si la sugerencia encuentra una OF en la misma semana, la OF se pone Cancelada y se crea una OF nueva,       "/>
+                <label string=" con la suma de cantidades para esa semana.   " />
+                <label string="Si no existe OF, se crea una orden nueva" />
+                <footer>
+                   <button icon="gtk-execute" name="action_crear_of" string="Crear Ordenes" type="object" class="oe_highlight" />   - ->
+                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
+                </footer>
+            </form>
+            </field>
+        </record>
+
+        <record id="action_wiz_crear_of_sale_mrp" model="ir.actions.act_window">
+            <field name="name">Crear OFs</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">wiz.crear.of.sale.mrp</field>
+            <field name="view_type">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+<!- - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - ->
+        <act_window id="action_wiz_crear_of_sale_mrp"
+            multi="True"
+            key2="client_action_multi" name="Crear Ord. Fabrica"
+            res_model="wiz.crear.of.sale.mrp" src_model="sale.mrp.sugerencia.fabrica"
+            view_mode="form" target="new" view_type="form" />
+<!- -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - ->
+
+-->
+</odoo>

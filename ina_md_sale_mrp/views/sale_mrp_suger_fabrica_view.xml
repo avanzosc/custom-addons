@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Migracion v18: vistas de los objetos nuevos. Sintaxis v18 (list,
+     column_invisible, decorations). Los colores v10 bg_color/fg_color se
+     sustituyen por decorations de fila. -->
+<odoo>
+  <record model="ir.ui.view" id="ina_mrp_sugfabrica_origen_search_view">
+    <field name="name">ina.mrp.sugfabrica.origen.search.view</field>
+    <field name="model">sale.mrp.sugerencia.fabrica.origen</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Fabricacion">
+        <field name="product_id" string="Producto" />
+        <field name="product_id_origen" string="Producto Origen" />
+        <field name="origen" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="ano" />
+        <filter
+          name="fab_urgentes"
+          string="Urgentes"
+          domain="[('urgente','=' ,True)]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter
+            string="Producto"
+            domain="[]"
+            context="{'group_by':'product_id'}"
+            name="group_product_id"
+          />
+          <filter string="Origen" context="{'group_by':'origen'}" name="group_origen" />
+          <filter string="Semana" context="{'group_by':'semana'}" name="group_semana" />
+          <filter
+            string="Categoria"
+            domain="[]"
+            context="{'group_by':'category'}"
+            name="group_category"
+          />
+          <filter
+            string="Estado"
+            domain="[]"
+            context="{'group_by':'state'}"
+            name="group_state"
+          />
+          <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+<filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
+-->
+          <filter
+            string="Fecha Inicio"
+            context="{'group_by':'fecha_agrupada'}"
+            name="group_fecha_agrupada"
+          />
+          <filter string="Año" context="{'group_by':'ano'}" name="group_ano" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record model="ir.ui.view" id="ina_mrp_sugfabrica_origen_tree_view">
+    <field name="name">ina.mrp.sugfabrica.origen.tree.view</field>
+    <field name="model">sale.mrp.sugerencia.fabrica.origen</field>
+    <field name="arch" type="xml">
+      <list
+        string="Sugerencias de Fabricacion por Origen"
+        editable="top"
+        decoration-danger="urgente"
+      >
+        <field name="origen" />
+        <field name="product_id_origen" />
+        <field name="default_code" />
+        <field name="product_id" />
+        <field name="ano" />
+        <field name="semana" />
+        <field name="fecha_necesaria" string="F.Necesaria" widget="date" />
+        <field name="fecha_inicio" string="F.Inicio" widget="date" />
+        <field name="fecha_prevista" string="F.Fin" widget="date" />
+        <field name="fecha_agrupada" string="F.Inicial-Agrupada" widget="date" />
+        <field name="fecha_actual" column_invisible="1" />
+        <field name="dias" string="Dias" />
+        <field name="agrupar_en" string="Agrupar" />
+        <field name="category" />
+        <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+<field name="product_type" column_invisible="1"/>
+-->
+        <field name="cantidad" string="Cantidad" />
+        <field name="coste" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="urgente" column_invisible="1" />
+        <field name="state" />
+      </list>
+    </field>
+  </record>
+
+  <record model="ir.ui.view" id="ina_mrp_sugfabrica_search_view">
+    <field name="name">ina.mrp.sugfabrica.search.view</field>
+    <field name="model">sale.mrp.sugerencia.fabrica</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Fabricacion">
+        <field name="product_id" string="Producto" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="ano" />
+        <filter
+          name="fab_urgentes"
+          string="Urgentes"
+          domain="[('urgente','=' ,True)]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter
+            string="Producto"
+            domain="[]"
+            context="{'group_by':'product_id'}"
+            name="group_product_id"
+          />
+          <filter string="Semana" context="{'group_by':'semana'}" name="group_semana" />
+          <filter
+            string="Categoria"
+            domain="[]"
+            context="{'group_by':'category'}"
+            name="group_category"
+          />
+          <filter
+            string="Estado"
+            domain="[]"
+            context="{'group_by':'state'}"
+            name="group_state"
+          />
+          <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+<filter string="Linea Producto" domain="[]" context="{'group_by':'product_type'}"/>
+-->
+          <filter
+            string="Fecha Inicio"
+            context="{'group_by':'fecha_agrupada'}"
+            name="group_fecha_agrupada"
+          />
+          <filter string="Año" context="{'group_by':'ano'}" name="group_ano" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record model="ir.ui.view" id="ina_mrp_sugfabrica_tree_view">
+    <field name="name">ina.mrp.sugfabrica.tree.view</field>
+    <field name="model">sale.mrp.sugerencia.fabrica</field>
+    <field name="arch" type="xml">
+      <list
+        string="Sugerencias de Fabricacion"
+        editable="top"
+        decoration-danger="urgente"
+      >
+        <field name="default_code" />
+        <field name="product_id" />
+        <field name="ano" />
+        <field name="semana" />
+        <field name="fecha_necesaria" string="F.Necesaria" widget="date" />
+        <field name="fecha_inicio" string="F.Inicial" widget="date" />
+        <field name="fecha_prevista" string="F. Fin" widget="date" />
+        <field name="fecha_agrupada" string="F.Inicial-Agrupada" widget="date" />
+        <field name="fecha_actual" column_invisible="1" />
+        <field name="dias" string="Dias" />
+        <field name="agrupar_en" string="Agrupar" />
+        <field name="category" />
+        <!-- Migracion v18: campo comentado en el modelo (comodel no existe en v18)
+<field name="product_type"/>
+-->
+        <field name="cantidad" string="Cantidad" />
+        <field name="coste" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="urgente" column_invisible="1" />
+        <field name="state" />
+      </list>
+    </field>
+  </record>
+
+  <record model="ir.actions.act_window" id="action_sale_mrp_sugfabrica_origen">
+    <field name="name">Sug. Fabrica Origen</field>
+    <field name="res_model">sale.mrp.sugerencia.fabrica.origen</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem
+    id="sale_sugfabrica_origen_datos_option_view"
+    name="Sug. Fabrica Origen"
+    parent="ina_menu_sale_mrp_sugerencias"
+    action="action_sale_mrp_sugfabrica_origen"
+    sequence="40"
+  />
+
+  <record model="ir.actions.act_window" id="action_sale_mrp_sugfabrica">
+    <field name="name">Sug. Fabrica Agrupada</field>
+    <field name="res_model">sale.mrp.sugerencia.fabrica</field>
+    <field name="view_mode">list</field>
+    <field name="context">{"search_default_com_ptes":1,"default_com_ptes":1}</field>
+  </record>
+  <menuitem
+    id="sale_sugfabrica_datos_option_view"
+    name="Sug. Fabrica Agrupada"
+    parent="ina_menu_sale_mrp_sugerencias"
+    action="action_sale_mrp_sugfabrica"
+    sequence="45"
+  />
+</odoo>

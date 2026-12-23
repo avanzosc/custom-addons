@@ -1,0 +1,19 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sale_mrp_user,sale.mrp user,model_sale_mrp,base.group_user,1,1,1,1
+access_sale_mrp_datos_user,sale.mrp.datos user,model_sale_mrp_datos,base.group_user,1,1,1,1
+access_sale_mrp_datos_lineas_user,sale.mrp.datos.lineas user,model_sale_mrp_datos_lineas,base.group_user,1,1,1,1
+access_sale_temporal_user,sale.temporal user,model_sale_temporal,base.group_user,1,1,1,1
+access_sale_mps_user,sale.mps user,model_sale_mps,base.group_user,1,1,1,1
+access_sale_mps_lineas_user,sale.mps.lineas user,model_sale_mps_lineas,base.group_user,1,1,1,1
+access_sale_mps_temp_user,sale.mps.temp user,model_sale_mps_temp,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_compra_origen_user,sale.mrp.sugerencia.compra.origen user,model_sale_mrp_sugerencia_compra_origen,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_compra_user,sale.mrp.sugerencia.compra user,model_sale_mrp_sugerencia_compra,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_fabrica_origen_user,sale.mrp.sugerencia.fabrica.origen user,model_sale_mrp_sugerencia_fabrica_origen,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_fabrica_user,sale.mrp.sugerencia.fabrica user,model_sale_mrp_sugerencia_fabrica,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_subcon_origen_user,sale.mrp.sugerencia.subcon.origen user,model_sale_mrp_sugerencia_subcon_origen,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_subcon_user,sale.mrp.sugerencia.subcon user,model_sale_mrp_sugerencia_subcon,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_corte_origen_user,sale.mrp.sugerencia.corte.origen user,model_sale_mrp_sugerencia_corte_origen,base.group_user,1,1,1,1
+access_sale_mrp_sugerencia_corte_user,sale.mrp.sugerencia.corte user,model_sale_mrp_sugerencia_corte,base.group_user,1,1,1,1
+access_sale_mrp_datos_consumo_user,sale.mrp.datos.consumo user,model_sale_mrp_datos_consumo,base.group_user,1,1,1,1
+access_sale_mrp_datos_consumo_lineas_user,sale.mrp.datos.consumo.lineas user,model_sale_mrp_datos_consumo_lineas,base.group_user,1,1,1,1
+access_sale_mrp_resumen_user,sale.mrp.resumen user,model_sale_mrp_resumen,base.group_user,1,1,1,1

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="ina_md_sale_mrp_resumen_tree_view">
+      <field name="name">ina.md.sale.mrp.resumen.tree.view</field>
+      <field name="model">sale.mrp.resumen</field>
+      <field name="arch" type="xml">
+        <tree string="Resumen MRP ">
+          <field name="product_id" />
+          <field
+            name="q_exis"
+            bg_color="#F9B6A8:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_ent"
+            bg_color="lightgray:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_sal"
+            bg_color="#EEEFAF:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_mps"
+            bg_color="#BFCEF6:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_uti"
+            bg_color="#E1BE91:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_ss"
+            bg_color="lightskyblue:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_nece"
+            bg_color="#EE8A88:q_nece>0;#D8E5C0:q_nece==0"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_por_con"
+            bg_color="#BCCD9D:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_por_ven"
+            bg_color="#C6E48F:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_por_mps"
+            bg_color="#E1D59A:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_por_ss"
+            string="Por S. Seg"
+            bg_color="#B1F0F6:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+          <field
+            name="q_falta_com"
+            bg_color="#CFB1D6:product_id>0;"
+            fg_color="black:product_id>0;"
+          />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_md_sale_mrp_resumen_search_view">
+      <field name="name">ina.md.sale.mrp.resumen.search.view</field>
+      <field name="model">sale.mrp.resumen</field>
+      <field name="arch" type="xml">
+        <search string="Filtros MRP Resumen">
+          <filter string="Necesidad" name="neces" domain="[('q_nece', '>', 0 )]" />
+          <filter
+            string="Faltas compras"
+            name="neces"
+            domain="[('q_falta_com', '>', 0 ),('q_nece', '=', 0 )]"
+          />
+          <filter string="MPS Directo" name="mpsdi" domain="[('q_mps', '>', 0 )]" />
+          <separator />
+          <field name="product_id" />
+          <separator />
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_resumen_view">
+      <field name="name">MRP Resumen</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="res_model">sale.mrp.resumen</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+      action="action_sale_mrp_resumen_view"
+      name="MRP Resumen"
+      id="md_sale_mrp_resumen_menu"
+      parent="ina_menu_sale_mrp"
+      sequence="5"
+    />
+  </data>
+</openerp>

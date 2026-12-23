@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<openerp>
+  <data>
+    <record id="ina_sale_mrp_datos_view" model="ir.ui.view">
+      <field name="name">ina.sale.mrp.datos.view</field>
+      <field name="model">sale.mrp.datos</field>
+      <field name="arch" type="xml">
+        <form string="Descuentos del producto en MRP Ventas">
+          <sheet>
+            <group string="Datos Iniciales para MRP">
+              <field name="name" readonly="1" />
+              <field name="product_id" readonly="1" />
+            </group>
+            <notebook>
+              <page string="Descuentos">
+                <separator string="Descuentos" />
+                <field name="lineas_ids">
+                  <tree string="Descuento" readonly="1">
+                    <field name="origen" />
+                    <field name="ano" />
+                    <field name="semana" />
+                    <field name="exist" sum="exis" />
+                    <field name="compras" sum="comp" />
+                    <field name="subcon" sum="subc" />
+                    <field name="fabrica" sum="fabr" />
+                  </tree>
+                </field>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_md_sale_mrp_datos_tree_view">
+      <field name="name">ina.md.sale.mrp.datos.tree.view</field>
+      <field name="model">sale.mrp.datos</field>
+      <field name="arch" type="xml">
+        <tree string="Datos iniciales para MRP multinivel">
+          <field name="name" />
+          <field name="product_id" />
+          <field name="stock_inicial" />
+          <field name="sin_des" />
+          <field name="consumo_ini_des" />
+          <field name="ventas_ptes" />
+          <field name="compras_ptes" />
+          <field name="com_des" />
+          <field name="subcon_ptes" />
+          <field name="sub_des" />
+          <field name="consumos_of" />
+          <field name="con_des" />
+          <field name="fabrica_ptes" />
+          <field name="fab_des" />
+          <field name="stock_seguridad" />
+          <field name="ventas_ptes" invisible="1" />
+          <field name="mps" />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_md_sale_mrp_datos_search_view">
+      <field name="name">ina.md.sale.mrp.datos.search.view</field>
+      <field name="model">sale.mrp.datos</field>
+      <field name="arch" type="xml">
+        <search string="Filtros MRP Temporal Ventas">
+          <field name="product_id" />
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_datos_view">
+      <field name="name">Datos Iniciales MRP Multinivel</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="res_model">sale.mrp.datos</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+      action="action_sale_mrp_datos_view"
+      name="Datos Iniciales MRP Multinivel"
+      id="md_sale_mrp_multi_datos_menu"
+      parent="ina_menu_sale_mrp"
+      sequence="15"
+    />
+  </data>
+</openerp>

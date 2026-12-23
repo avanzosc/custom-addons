@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<openerp>
+  <data>
+    <record id="wiz_sale_mrp_suger_fabrica" model="ir.ui.view">
+      <field name="name">wiz_sale_mrp_suger_fabrica</field>
+      <field name="model">wiz.sale.mrp.suger.fabrica</field>
+      <field name="arch" type="xml">
+        <form string="Wizard para Generar Sugerencias Fabrica">
+          <group>
+            <label
+              string="Se crearan Sugerencias de fabrica desde multinivel ventas "
+            />
+          </group>
+
+          <footer>
+            <button
+              icon="gtk-execute"
+              name="wiz_generar_sugerencias"
+              string="Generar Sugerencias"
+              type="object"
+              class="oe_highlight"
+            />
+            <button
+              icon="gtk-cancel"
+              string="Cancelar"
+              class="oe_link"
+              special="cancel"
+            />
+          </footer>
+        </form>
+      </field>
+    </record>
+
+    <act_window
+      id="action_wiz_sale_mrp_suger_fabrica"
+      key2="client_action_multi"
+      name="Generar Sugerencias fabrica"
+      res_model="wiz.sale.mrp.suger.fabrica"
+      src_model="sale.mrp"
+      multi="True"
+      view_mode="form"
+      target="new"
+      view_type="form"
+    />
+  </data>
+</openerp>
