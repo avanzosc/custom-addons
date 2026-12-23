@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="sale_order_incidencia_tree" model="ir.ui.view">
+    <field name="name">sale.order_incidencia.tree</field>
+    <field name="model">sale.order.incidencia</field>
+    <field name="arch" type="xml">
+      <list string="Incidencia de Pedidos" editable="bottom" create="false">
+        <field name="name" string="OV Numero" readonly="1" />
+        <field name="partner_id" readonly="1" />
+        <field name="motivo" />
+        <field name="fecha_contrato" widget="date" />
+        <field name="fecha_planif" readonly="1" widget="date" />
+        <field name="semana" readonly="1" />
+        <field name="nota" />
+        <field name="state" />
+        <field name="create_date" string="Creado el" widget="date" />
+        <field name="create_uid" string="Creado por" />
+      </list>
+    </field>
+  </record>
+
+  <!-- v10 definia esta busqueda sobre sale.order (error): en v18 se pone
+         sobre sale.order.incidencia, que es el modelo de la accion. -->
+  <record id="sale_order_incidencia_search" model="ir.ui.view">
+    <field name="name">sale.order.incidencia.search</field>
+    <field name="model">sale.order.incidencia</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Ventas incidencias">
+        <field name="name" />
+        <field name="partner_id" />
+        <field name="state" />
+        <filter string="Estado" name="group_state" context="{'group_by': 'state'}" />
+        <filter string="Semana" name="group_semana" context="{'group_by': 'semana'}" />
+        <filter
+          string="Fecha Creada"
+          name="group_create_date"
+          context="{'group_by': 'create_date'}"
+        />
+        <separator />
+      </search>
+    </field>
+  </record>
+
+  <record id="action_sale_order_incidencia" model="ir.actions.act_window">
+    <field name="name">Incidencia Pedidos</field>
+    <field name="res_model">sale.order.incidencia</field>
+    <field name="view_mode">list</field>
+    <field name="search_view_id" ref="sale_order_incidencia_search" />
+    <field name="view_id" ref="sale_order_incidencia_tree" />
+  </record>
+
+  <!-- v10: parent="sales_team.menu_sales" (no existe en v18). -->
+  <menuitem
+    id="ina_menu_sale_incidencia"
+    name="Incidencia Pedidos"
+    action="action_sale_order_incidencia"
+    parent="sale.sale_order_menu"
+    sequence="10"
+  />
+</odoo>
