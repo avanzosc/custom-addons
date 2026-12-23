@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- v10: menus en sales_team.menu_sale_config; en v18 sale.menu_sale_config -->
+  <record id="ina_proyecto_tension_tree_view" model="ir.ui.view">
+    <field name="name">ina_proyecto_tension_tree_view</field>
+    <field name="model">proyecto.tension</field>
+    <field name="arch" type="xml">
+      <list string="Tensiones (kV)" editable="bottom">
+        <field name="id" readonly="1" />
+        <field name="name" />
+        <field name="tension1" />
+        <field name="tension2" />
+      </list>
+    </field>
+  </record>
+  <record id="action_proyecto_tension" model="ir.actions.act_window">
+    <field name="name">Tensiones (kV)</field>
+    <field name="res_model">proyecto.tension</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem
+    action="action_proyecto_tension"
+    name="Tensiones (kV)"
+    id="proyecto_tension_menu"
+    parent="sale.menu_sale_config"
+    sequence="24"
+  />
+
+  <record id="ina_proyecto_potencia_tree_view" model="ir.ui.view">
+    <field name="name">ina_proyecto_potencia_tree_view</field>
+    <field name="model">proyecto.potencia</field>
+    <field name="arch" type="xml">
+      <list string="Potencias (kVA)" editable="bottom" default_order="name ASC">
+        <field name="id" readonly="1" />
+        <field name="name" />
+      </list>
+    </field>
+  </record>
+  <record id="action_proyecto_potencia" model="ir.actions.act_window">
+    <field name="name">Potencias (kVA)</field>
+    <field name="res_model">proyecto.potencia</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem
+    action="action_proyecto_potencia"
+    name="Potencias (kVA)"
+    id="proyecto_potencia_menu"
+    parent="sale.menu_sale_config"
+    sequence="24"
+  />
+
+  <record id="ina_proyecto_tension_motori_tree_view" model="ir.ui.view">
+    <field name="name">ina_proyecto_tension_motori_tree_view</field>
+    <field name="model">proyecto.tension_motori</field>
+    <field name="arch" type="xml">
+      <list string="Tension Motorizada" editable="bottom">
+        <field name="id" readonly="1" />
+        <field name="name" />
+      </list>
+    </field>
+  </record>
+  <record id="action_proyecto_tension_motori" model="ir.actions.act_window">
+    <field name="name">Tension Motorizada</field>
+    <field name="res_model">proyecto.tension_motori</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem
+    action="action_proyecto_tension_motori"
+    name="Tension Motorizada"
+    id="proyecto_tension_motori_menu"
+    parent="sale.menu_sale_config"
+    sequence="24"
+  />
+</odoo>

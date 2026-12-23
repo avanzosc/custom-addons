@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- v10: detras de routing_id (no existe en v18); se pone detras de bom_id -->
+  <record id="ina_mrp_production_proyec_form" model="ir.ui.view">
+    <field name="name">ina.mrp.production.proyec.form</field>
+    <field name="model">mrp.production</field>
+    <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+    <field name="arch" type="xml">
+      <field name="bom_id" position="after">
+        <field name="proyecto_id" />
+      </field>
+    </field>
+  </record>
+</odoo>

@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_proyecto_order_user,proyecto.order user,model_proyecto_order,base.group_user,1,1,1,1
+access_proyecto_order_compras_user,proyecto.order.compras user,model_proyecto_order_compras,base.group_user,1,1,1,1
+access_proyecto_order_fabrica_user,proyecto.order.fabrica user,model_proyecto_order_fabrica,base.group_user,1,1,1,1
+access_proyecto_order_ov_user,proyecto.order.ov user,model_proyecto_order_ov,base.group_user,1,1,1,1
+access_proyecto_order_of_user,proyecto.order.of user,model_proyecto_order_of,base.group_user,1,1,1,1
+access_proyecto_order_os_user,proyecto.order.os user,model_proyecto_order_os,base.group_user,1,1,1,1
+access_proyecto_order_datoscs_user,proyecto.order.datoscs user,model_proyecto_order_datoscs,base.group_user,1,1,1,1
+access_proyecto_final_user,proyecto.final user,model_proyecto_final,base.group_user,1,1,1,1
+access_proyecto_docus_user,proyecto.docus user,model_proyecto_docus,base.group_user,1,1,1,1
+access_proyecto_modificaciones_user,proyecto.modificaciones user,model_proyecto_modificaciones,base.group_user,1,1,1,1
+access_proyecto_sugerencia_critica_compra_user,proyecto.sugerencia.critica.compra user,model_proyecto_sugerencia_critica_compra,base.group_user,1,1,1,1
+access_proyecto_sugerencia_critica_fabrica_user,proyecto.sugerencia.critica.fabrica user,model_proyecto_sugerencia_critica_fabrica,base.group_user,1,1,1,1
+access_proyecto_tension_user,proyecto.tension user,model_proyecto_tension,base.group_user,1,1,1,1
+access_proyecto_potencia_user,proyecto.potencia user,model_proyecto_potencia,base.group_user,1,1,1,1
+access_proyecto_tension_motori_user,proyecto.tension_motori user,model_proyecto_tension_motori,base.group_user,1,1,1,1

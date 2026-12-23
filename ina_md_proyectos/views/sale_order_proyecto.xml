@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="ina_md_sale_proyec_view" model="ir.ui.view">
+    <field name="name">ina_md_sale.proyec.view</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="ina_md_ventas_view.view_order_form_inh_sale_util" />
+    <field name="arch" type="xml">
+      <field name="objetivo" position="before">
+        <field name="proyecto_id" />
+      </field>
+      <field name="user_id" position="after">
+        <field name="relacion_ov" />
+      </field>
+    </field>
+  </record>
+
+  <record id="ina_sale_proy_view_tree" model="ir.ui.view">
+    <field name="name">ina.sale.proy.view.tree</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_tree" />
+    <field name="arch" type="xml">
+      <field name="user_id" position="before">
+        <field name="relacion_ov" />
+      </field>
+    </field>
+  </record>
+
+  <record id="view_quotation_proy_tree" model="ir.ui.view">
+    <field name="name">sale.quotation.proy.tree</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_quotation_tree" />
+    <field name="arch" type="xml">
+      <field name="partner_id" position="after">
+        <field name="relacion_ov" string="Relacion con" />
+      </field>
+    </field>
+  </record>
+
+  <!-- v10 reemplazaba el campo name de la busqueda para buscar tambien por
+         client_order_ref y relacion_ov. Se deja solo la busqueda por el campo
+         nuevo relacion_ov. -->
+  <record id="ina_view_sale_proy_order_filter" model="ir.ui.view">
+    <field name="name">ina.view.sale.proy.order.filter</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_sales_order_filter" />
+    <field name="arch" type="xml">
+      <!-- v10 comentado (views/sale_order_proyecto.xml l.47-49):
+                          <field name="name" position="replace">
+                                <field name="name" string="Numero Pedido" filter_domain="['|','|',('name','ilike',self),('client_order_ref','ilike',self),('relacion_ov','ilike',self)]"/>
+                          </field>
+            -->
+      <xpath expr="//search" position="inside">
+        <field name="relacion_ov" />
+      </xpath>
+    </field>
+  </record>
+</odoo>
