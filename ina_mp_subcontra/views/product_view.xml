@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="ina_product_subcon_view" model="ir.ui.view">
+    <field name="name">ina.product.subcon.view</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_form_view" />
+    <field name="arch" type="xml">
+      <notebook position="inside">
+        <page
+          string="Subcontratacion"
+          name="subcontratacion"
+          invisible="tipo_comp_fab != 'subcontratado'"
+        >
+          <group string="Ubicacion">
+            <field name="dpto_sub" required="tipo_comp_fab == 'subcontratado'" />
+            <field name="ubicacion_salida_id" />
+            <field name="ubicacion_entrada_sub_id" />
+          </group>
+          <separator string="Ruta de Subcontratacion" />
+          <field name="subcontrata_id">
+            <list
+              string="Rutas"
+              editable="bottom"
+              default_order="secuencia ASC, tarifa_sub_id ASC"
+            >
+              <field name="secuencia" />
+              <field name="tarifa_sub_id" />
+              <field name="factor_subcon" />
+              <field name="uom_id" />
+              <field name="partner_subcontrata_id" />
+              <field name="tarifa_activa" />
+              <field name="precio_partner" />
+              <field name="cant_minima" />
+              <field name="ubicacion_destino_id" />
+              <field name="dias_entrega" />
+              <field name="ver_desglose" />
+              <field name="nota_si" />
+              <!-- v10: wizard comentado
+                            <button name="% (action_wizard_ruta_nota)d" string="Nota" type="action" icon="fa-file-archive-o" />
+                            -->
+              <field name="nota" optional="hide" />
+            </list>
+          </field>
+        </page>
+      </notebook>
+    </field>
+  </record>
+
+  <record id="ina_produc_subcon_tree_view" model="ir.ui.view">
+    <field name="name">ina.produc.subcon.ruta.tree.view</field>
+    <field name="model">product.subcontrata.ruta</field>
+    <field name="arch" type="xml">
+      <list
+        string="Subcontratacion"
+        create="false"
+        delete="false"
+        editable="bottom"
+        default_order="product_id"
+      >
+        <field name="default_code" readonly="1" />
+        <field name="product_id" readonly="1" />
+        <field name="secuencia" />
+        <field name="tarifa_sub_id" />
+        <field name="factor_subcon" />
+        <field name="uom_id" />
+        <field name="partner_subcontrata_id" />
+        <field name="tarifa_activa" />
+        <field name="precio_partner" />
+        <field name="cant_minima" />
+        <field name="ubicacion_destino_id" />
+        <field name="ver_desglose" />
+        <field name="nota_si" />
+        <!-- v10: wizard comentado
+                <button name="% (action_wizard_ruta_nota)d" string="Nota" type="action" icon="fa-file-archive-o" />
+                -->
+        <field name="nota" optional="hide" />
+        <field name="active" column_invisible="1" />
+        <field name="ubicacion_salida_id" />
+        <field name="ubicacion_entrada_sub_id" />
+      </list>
+    </field>
+  </record>
+
+  <record id="ina_subcontrata_ruta_search_view" model="ir.ui.view">
+    <field name="name">ina.subcontrata.ruta.search.view</field>
+    <field name="model">product.subcontrata.ruta</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Rutas Subcontratacion">
+        <filter
+          name="archivados"
+          string="Archivados"
+          domain="[('active', '=', False)]"
+        />
+        <field name="default_code" />
+        <field name="product_id" />
+        <field name="partner_subcontrata_id" />
+        <field name="tarifa_sub_id" />
+        <field name="ubicacion_destino_id" />
+        <field name="ubicacion_salida_id" />
+        <field name="ubicacion_entrada_sub_id" />
+        <separator />
+        <filter
+          name="group_tarifa"
+          string="Tarifa"
+          domain="[]"
+          context="{'group_by': 'tarifa_sub_id'}"
+        />
+        <filter
+          name="group_ubicacion_destino"
+          string="Ubicacion destino"
+          domain="[]"
+          context="{'group_by': 'ubicacion_destino_id'}"
+        />
+      </search>
+    </field>
+  </record>
+
+  <record id="action_produc_subcontrata_ruta_ina_view" model="ir.actions.act_window">
+    <field name="name">Tarifa Subcontratacion</field>
+    <field name="res_model">product.subcontrata.ruta</field>
+    <field name="view_mode">list</field>
+  </record>
+
+  <menuitem
+    id="produc_subcon_tarifa_ina_menu"
+    name="Rutas por Productos Subcontratacion"
+    action="action_produc_subcontrata_ruta_ina_view"
+    parent="ina_menu_subcontrata"
+    sequence="70"
+  />
+
+  <record id="action_subcontrata_product_tree" model="ir.actions.act_window">
+    <field name="name">Subcontratacion</field>
+    <field name="res_model">order.subcontrata</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{}</field>
+    <!-- v10: domain [('product_id.product_tmpl_id','in',active_ids)].
+             El boton esta en el form de product.product, por lo que
+             active_ids son variantes: se filtra por product_id. -->
+    <field name="domain">[('product_id', 'in', active_ids)]</field>
+  </record>
+
+  <!-- v10: boton en product.template que llamaba a action_view_subcon
+         (metodo comentado en la migracion).
+    <record id="view_product_template_subcontra_buttons_from" model="ir.ui.view">
+            <field name="name">product.template.subcontra.button</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <div name="button_box" position="inside">
+                   <button class="oe_stat_button" name="action_view_subcon" string="Subcontratacion"
+                       type="object" icon="fa-briefcase" attrs="{'invisible': [('tipo_comp_fab', '!=', 'subcontratado')]}"  >
+                   </button>
+                </div>
+            </field>
+    </record>
+    -->
+
+  <record id="view_product_product_subcontra_buttons_from" model="ir.ui.view">
+    <field name="name">product.product.subcontra.button</field>
+    <field name="model">product.product</field>
+    <field name="inherit_id" ref="product.product_normal_form_view" />
+    <field name="arch" type="xml">
+      <div name="button_box" position="inside">
+        <button
+          class="oe_stat_button"
+          name="%(action_subcontrata_product_tree)d"
+          string="Subcontratacion"
+          type="action"
+          icon="fa-briefcase"
+          invisible="tipo_comp_fab != 'subcontratado'"
+        />
+        <!-- v10: llamaba a action_view_compras (metodo comentado)
+                <button class="oe_stat_button" name="action_view_compras"
+                     type="object" icon="fa-shopping-cart">
+                     <field string="Compras" name="purchase_count" widget="statinfo"/>
+                </button>
+                -->
+      </div>
+    </field>
+  </record>
+</odoo>

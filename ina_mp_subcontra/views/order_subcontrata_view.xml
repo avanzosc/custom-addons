@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="ina_order_subcontrata_tree" model="ir.ui.view">
+    <field name="name">ina.order.subcontrata.tree</field>
+    <field name="model">order.subcontrata</field>
+    <field name="arch" type="xml">
+      <list
+        string="Subcontratacion"
+        decoration-success="state == 'confirmado'"
+        decoration-muted="state in ('done', 'cancel')"
+        decoration-info="state == 'draft'"
+        default_order="id DESC"
+      >
+        <field name="code" />
+        <field name="product_id" />
+        <field name="partner_id" />
+        <field name="cantidad" />
+        <field name="recibido" />
+        <field name="coste_unitario" />
+        <field name="location_id" />
+        <field name="location_entrada_id" />
+        <field name="date" widget="date" />
+        <field name="state" />
+        <field name="stock_real" />
+        <field name="origen" />
+        <field name="create_uid" string="Creado por" />
+      </list>
+    </field>
+  </record>
+
+  <!-- v10: accion del wizard de recepcion (wizard comentado)
+    <record model="ir.actions.act_window" id="action_wizard_recep_subcontra">
+            <field name="name">Recepcion de linea</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">wiz.recep.subcontra</field>
+            <field name="view_type">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+    </record>
+    -->
+
+  <record id="ina_order_subcontrata_view" model="ir.ui.view">
+    <field name="name">ina.order.subcontrata.view</field>
+    <field name="model">order.subcontrata</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <!-- v10: botones que llaman a metodos comentados en la migracion
+                    <button name="action_validar" string="Confirmar Orden" type="object" class="oe_highlight"
+                            attrs="{'invisible': [ '|','|', ('lineas_creadas', '=', False ),('state', '!=', 'draft' ),('stock_ok','=', False)  ]}" />
+                    <button name="action_cancelar" states="draft,confirmado" string="Cancelar Orden" type="object" class="oe_highlight"
+                            confirm="Estas seguro que quieres cancelar la orden"  />
+                    <button name="action_cerrar" states="confirmado,parcial" string="Cerrar Orden" type="object" class="oe_highlight"
+                            confirm="Estas seguro que quieres cerrar la orden"  />
+                    <button name="action_crear_linea"  string="Crear Lineas" type="object" class="oe_highlight"
+                            attrs="{'invisible': [('lineas_creadas', '=', True )]}" />
+                    <button name="action_renumerar" states="draft,confirmado,parcial" string="Renumerar Secuencia" type="object" class="oe_highlight" />
+                    <button name="action_assign" states="draft" string="Reservar Stock" type="object" class="oe_highlight"  />
+                    -->
+          <field
+            name="state"
+            widget="statusbar"
+            statusbar_visible="draft,confirmado,done"
+          />
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <!-- v10: metodo action_view_stock_moves comentado
+                        <button string="Traceability" type="object"
+                                name= "action_view_stock_moves"
+                                class="oe_stat_button" icon="fa-arrows-v"
+                                groups="stock.group_stock_user"/>
+                        -->
+          </div>
+          <group>
+            <group string="Orden de Subcontratacion">
+              <field name="code" readonly="1" />
+              <field
+                name="date"
+                widget="date"
+                readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+              />
+              <field
+                name="product_id"
+                readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+              />
+              <field
+                name="location_id"
+                readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+              />
+              <field
+                name="location_entrada_id"
+                readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+              />
+              <field name="lineas_creadas" invisible="1" />
+              <field name="origen" />
+              <!-- v10: campo comentado (modelo stock.transferencia no existe en v18)
+                            <field name="transfer_id"  />
+                            -->
+              <field name="create_uid" string="Creado por" readonly="1" />
+            </group>
+            <group string="Cantidades" name="cantidad">
+              <field name="cantidad" readonly="lineas_creadas" />
+              <field name="recibido" readonly="1" />
+              <field name="stock_real" readonly="1" />
+              <field name="plano" />
+              <field name="coste_material" readonly="1" />
+              <field name="coste_ruta" readonly="1" />
+              <field name="coste_unitario" readonly="1" />
+              <field name="coste_recargo" readonly="1" />
+              <field
+                name="stock_ok"
+                class="text-danger"
+                string="Stock no ok"
+                invisible="stock_ok"
+              />
+              <field name="stock_ok" class="text-success" invisible="not stock_ok" />
+              <h3 colspan="2" class="text-danger" invisible="stock_ok">
+                                SIN Stock en salida
+                            </h3>
+            </group>
+            <group string="Agrupacion de Rutas">
+              <field name="agrupar_partner" />
+              <field name="partner_id" string="Partner 1" />
+            </group>
+          </group>
+          <notebook>
+            <page string="Rutas" name="rutas">
+              <separator string="Rutas" />
+              <field name="rutas_ids" readonly="1">
+                <list string="Ruta" editable="bottom">
+                  <field name="secuencia" readonly="1" />
+                  <field name="state" column_invisible="1" />
+                  <field
+                    name="tarifa_sub_id"
+                    readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+                  />
+                  <field name="partner_id" readonly="1" />
+                  <field name="factor_subcon" />
+                  <field name="uom_id" string="Ud" />
+                  <field name="ver_desglose" string="Desglose" />
+                  <field name="precio_partner" />
+                  <field
+                    name="ubicacion_destino_id"
+                    readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+                  />
+                  <field name="inicial" readonly="not editar" />
+                  <field name="recibido" readonly="not editar" />
+                  <field name="pendiente" readonly="1" />
+                  <field name="deshecho" readonly="not editar" />
+                  <field name="recepcionar" column_invisible="1" />
+                  <field
+                    name="dias_entrega"
+                    readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+                  />
+                  <field
+                    name="date_plan"
+                    widget="date"
+                    readonly="state in ('confirmado', 'parcial', 'done', 'cancel')"
+                  />
+                  <field name="editar" column_invisible="1" />
+                  <field name="impreso" readonly="1" />
+                  <!-- v10: wizards comentados
+                                    <button name="% (action_wizard_recep_subcontra)d" string="Recepcionar Linea" type="action" icon="fa-truck"  attrs="{'invisible': [('recepcionar', '=', False )]}" groups="ina_mc_permisos.group_inael_calidad_user"  />
+                                    <button name="% (action_wizard_listar_osub)d" string="Listar Orden" type="action" icon="fa-print"  />
+                                    -->
+                </list>
+              </field>
+              <separator string="Historico de Recepciones" />
+              <field name="ruta_historia_ids" readonly="1">
+                <list string="Historico de Recepciones" default_order="id">
+                  <field name="id" />
+                  <field name="tarifa_sub_id" />
+                  <field name="albaran" />
+                  <field name="date" />
+                  <field name="precio_partner" />
+                  <field name="recibido" />
+                  <field name="q_deshecho" />
+                </list>
+              </field>
+            </page>
+            <page string="Material" name="material">
+              <separator string="Material para consumo" />
+              <field name="listas_ids" readonly="1">
+                <list
+                  string="LdM"
+                  editable="bottom"
+                  decoration-danger="not stock_ok_linea"
+                >
+                  <field name="editar" column_invisible="1" />
+                  <field name="state" column_invisible="1" />
+                  <field name="product_id" readonly="not editar" />
+                  <field name="product_qty" readonly="not editar" />
+                  <field name="stock_ok_linea" />
+                  <field name="stock_linea" />
+                  <field name="stock_real" string="Stock Total" />
+                </list>
+              </field>
+              <separator string="Historico de Consumos" />
+              <field name="lista_historia_ids" readonly="1">
+                <list string="Historico de Recepciones" default_order="date DESC">
+                  <field name="product_id" />
+                  <field name="date" />
+                  <field name="consumido" />
+                </list>
+              </field>
+            </page>
+            <page string="Nota" name="nota">
+              <separator string="Nota Orden Subcontratacion" />
+              <field name="nota" />
+            </page>
+          </notebook>
+        </sheet>
+        <chatter />
+      </form>
+    </field>
+  </record>
+
+  <record id="ina_order_subcontrata_search_view" model="ir.ui.view">
+    <field name="name">ina.order.subcontrata.search.view</field>
+    <field name="model">order.subcontrata</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Subcontratacion">
+        <filter
+          name="pendientes"
+          string="Pendientes"
+          domain="[('state', '=', 'draft')]"
+        />
+        <filter
+          name="confirmados"
+          string="confirmados"
+          domain="[('state', '=', 'confirmado')]"
+        />
+        <field name="code" />
+        <field name="product_id" />
+        <field name="location_id" />
+        <field name="partner_id" />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter
+            name="group_location"
+            string="Ubicacion Destino"
+            context="{'group_by': 'location_id'}"
+          />
+          <filter
+            name="group_product"
+            string="Producto"
+            context="{'group_by': 'product_id'}"
+          />
+          <filter
+            name="group_state"
+            string="Estado"
+            domain="[]"
+            context="{'group_by': 'state'}"
+          />
+          <filter
+            name="group_partner"
+            string="Partner"
+            domain="[]"
+            context="{'group_by': 'partner_id'}"
+          />
+          <filter
+            name="group_date"
+            string="Fecha"
+            domain="[]"
+            context="{'group_by': 'date'}"
+          />
+          <filter
+            name="group_create_uid"
+            string="Creado por"
+            domain="[]"
+            context="{'group_by': 'create_uid'}"
+          />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_ina_order_subcontrata" model="ir.actions.act_window">
+    <field name="name">Subcontratacion</field>
+    <field name="res_model">order.subcontrata</field>
+    <field name="view_mode">list,form</field>
+    <field name="search_view_id" ref="ina_order_subcontrata_search_view" />
+  </record>
+
+  <menuitem
+    id="ina_menu_mrp_subcontrata"
+    name="Subcontratacion"
+    action="action_ina_order_subcontrata"
+    parent="ina_menu_subcontrata"
+    sequence="10"
+  />
+</odoo>

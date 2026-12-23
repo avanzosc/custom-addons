@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="ina_stock_location_view" model="ir.ui.view">
+    <field name="name">ina.stock.location.view</field>
+    <field name="model">stock.location</field>
+    <field name="inherit_id" ref="stock.view_location_form" />
+    <field name="arch" type="xml">
+      <!-- v10: position after "barcode" (ya no esta en el form v18) -->
+      <field name="replenish_location" position="after">
+        <field name="ubi_es_subcontrata" />
+      </field>
+    </field>
+  </record>
+</odoo>

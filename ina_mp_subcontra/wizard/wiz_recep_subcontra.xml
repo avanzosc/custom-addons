@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="wiz_recep_subcontra_view">
+      <field name="name">wiz.recep.subcontra.view</field>
+      <field name="model">wiz.recep.subcontra</field>
+      <field name="arch" type="xml">
+        <form string="Recepcionar linea Subcontratacion" version="7.0">
+          <group string="Recepcion">
+            <field name="recibido" />
+            <field name="deshecho" />
+            <field name="albaran" />
+          </group>
+          <footer>
+            <button
+              name="boton_recepcionar"
+              type="object"
+              string="Recepcionar"
+              class="oe_highlight"
+            />
+
+            <button string="Cancelar" class="oe_link" special="cancel" />
+          </footer>
+        </form>
+      </field>
+    </record>
+    <!-- ACCION DEFINIDA PARA EL BOTON -->
+  </data>
+</openerp>
