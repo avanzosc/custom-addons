@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: fichero v10 comentado (no se carga).
+    <odoo noupdate="0">
+
+      <record id="sale_order_seguimiento_tree" model="ir.ui.view">
+        <field name="name">sale.order_seguimiento.tree</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+          <tree string="Seguimiento de Pedidos"  editable="botton" create="false" delete="false" >
+             <field name="name" string="OV Numero" readonly="1"  />
+             <field name="date_order" readonly="1" widget="date" />
+             <field name="fecha_confirmada" string="Fecha Confirmada" readonly="1" widget="date" />
+             <field name="partner_id" readonly="1" />
+             <field name="seguir_ov"
+                 groups="ina_mc_permisos.group_inael_planificacion_respon,sales_team.group_sale_manager "/>
+             <button name="% (action_wiz_ov_enviar_email_confirmacion)d" string="email Confirmar OV" type="action" icon="fa-thumbs-up"  attrs="{'invisible': [('email_confir', '=', True )]}" groups="ina_mc_permisos.group_inael_planificacion_respon"  />
+             <field name="email_confir" string="e-Confirmar OV" />
+
+             <button name="% (action_wiz_ov_enviar_email_seguimiento)d" string="email Seguimiento" type="action" icon="fa-eye"  attrs="{'invisible': [('email_actu2', '=', True )]}" groups="ina_mc_permisos.group_inael_planificacion_respon"  />
+             <field name="email_actu2" string="e-Seguimiento" />
+             <button name="% (action_wiz_ov_enviar_email_plazo)d" string="email Confirmar Plazo" type="action" icon="fa-truck"  attrs="{'invisible': [('email_actu1', '=', True )]}" groups="ina_mc_permisos.group_inael_planificacion_respon"  />
+             <field name="email_actu1" string="e-Confirmar Plazo" />
+             <field name="state" readonly="1" />
+             <field name="invoice_status" invisible="1" />
+
+          </tree>
+        </field>
+      </record>
+
+      <record model="ir.ui.view" id="sale_order_seguimiento_search">
+                <field name="name">sale.order.seguimiento.search</field>
+                <field name="model">sale.order</field>
+                <field name="arch" type="xml">
+                    <search string="Filtros Ventas Seguimientos">
+                       <field name="name" />
+                       <field name="partner_id" />
+                       <filter string="Fecha Confirmada" context="{'group_by': 'fecha_confirmada'}"/>
+                        <separator/>
+                    </search>
+                </field>
+      </record>
+
+      <record id="action_sale_order_seguimiento" model="ir.actions.act_window">
+        <field name="name">Seguimiento Pedidos</field>
+        <field name="res_model">sale.order</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="domain">[('seguir_ov','=', True ), ('invoice_status','!=', 'invoiced')  ]</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="sale_order_seguimiento_search"/>
+        <field name="view_id" ref="sale_order_seguimiento_tree"/>
+      </record>
+
+    <! -
+      <menuitem
+         id="ina_menu_sale_desbloquea_riesgo"
+         name="Seguimiento Pedidos"
+         action="action_sale_order_seguimiento"
+         parent="sales_team.menu_sales"
+         sequence="10"/>
+    - >
+
+    </odoo>
+    -->
+</odoo>
