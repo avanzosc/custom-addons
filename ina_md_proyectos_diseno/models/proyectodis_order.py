@@ -1,11 +1,8 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
-# ruff: noqa: E501
-# Migracion v18: solo se migran los objetos y campos nuevos (con sus computes
-# y defaults). El resto del codigo v10 queda comentado.
 import math
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class ProyectodisOrder(models.Model):
@@ -132,19 +129,6 @@ class ProyectodisOrder(models.Model):
         ),
     ]
 
-    # --- Codigo v10 comentado (models/proyectodis_order.py l.115-124) ---
-    #     @api.onchange('zip_id')
-    #     def onchange_zip_id(self):
-    #         w_n = False
-    #         if self.zip_id:
-    #            w_n =self.zip_id.name +" " + self.zip_id.city +"\n"
-    #            w_n+=self.zip_id.state_id.name +"\n"
-    #            w_n+=self.zip_id.country_id.name +"\n"
-    #         self.direc = w_n
-    #
-    #
-    # --- Fin codigo v10 comentado ---
-
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -152,75 +136,56 @@ class ProyectodisOrder(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("proyectodis.order")
         return super().create(vals_list)
 
-    # --- Codigo v10 comentado (models/proyectodis_order.py l.131-198) ---
-    #     @api.multi
-    #     def unlink(self):
-    #         if self.state not in ('draft','cancel' ) :
-    #             raise exceptions.Warning(
-    #                     _("Solo se puede borrar en estado borrador o cancelado." ))
-    #
-    #         return super(ProyectodisOrder, self).unlink()
-    #
-    #     @api.multi
-    #     def action_cancel(self):
-    #
-    #         self.write({'state': 'cancel'})
-    #         return True
-    #
-    #     @api.multi
-    #     def action_close(self):
-    #         self.write({'state':'close'})
-    #         return True
-    #
-    #
-    #     @api.multi
-    #     def action_validar(self):
-    #         if not self.asignado_id :
-    #            raise exceptions.Warning(
-    #                  _("Tienes que asignar una persona." ) )
-    #         self.write({'state':'validado' })
-    #         return True
-    #
-    #     @api.multi
-    #     def action_crear_etapas(self):
-    #         eta_obj=self.env['proyectodis.etapas']
-    #         for r in self.line_etapas_ids:
-    #             raise exceptions.Warning(
-    #                     _("Las etapas ya estan creadas "))
-    #         val={
-    #             'proyectodis_id':self.id,
-    #             'etapa':'inicial'
-    #             }
-    #         eta_obj.create(val)
-    #
-    #         val={
-    #             'proyectodis_id':self.id,
-    #             'etapa':'realiza'
-    #             }
-    #         eta_obj.create(val)
-    #
-    #         val={
-    #             'proyectodis_id':self.id,
-    #             'etapa':'fabrica'
-    #             }
-    #         eta_obj.create(val)
-    #
-    #         val={
-    #             'proyectodis_id':self.id,
-    #             'etapa':'ensayo'
-    #             }
-    #         eta_obj.create(val)
-    #
-    #         val={
-    #             'proyectodis_id':self.id,
-    #             'etapa':'valida'
-    #             }
-    #         eta_obj.create(val)
-    #
-    #         return True
-    #
-    # # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    # --- Fin codigo v10 comentado ---
+    @api.model
+    def _ina_crear_secuencia(self):
+        """Crea la secuencia solo si no existe.
+
+        En la BD migrada de v10 la secuencia ya existe (con un xml id con
+        espacios); no se crea otra para no repetir numeracion.
+        """
+        secuencias = self.env["ir.sequence"].with_context(active_test=False)
+        if not secuencias.search_count([("code", "=", "proyectodis.order")]):
+            secuencias.sudo().create(
+                {
+                    "name": "Proyecto Diseno Code",
+                    "code": "proyectodis.order",
+                    "padding": 4,
+                    "use_date_range": True,
+                    "prefix": "PD%(y)s",
+                }
+            )
+
+    # v10: onchange_zip_id no se migra: el campo zip_id no existia en este
+    # modelo (era una copia del de proyecto.order) y el onchange no se usaba.
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_borrador(self):
+        if self.filtered(lambda p: p.state not in ("draft", "cancel")):
+            raise UserError(_("Solo se puede borrar en estado borrador o cancelado."))
+
+    def action_cancel(self):
+        self.write({"state": "cancel"})
+        return True
+
+    def action_close(self):
+        self.write({"state": "close"})
+        return True
+
+    # v10: action_validar no se migra. Era una copia del de proyecto.order,
+    # no se llamaba desde ninguna vista y escribia el estado 'validado', que
+    # no existe en este modelo (en v18 daria error).
+
+    def action_crear_etapas(self):
+        for proyecto in self:
+            if proyecto.line_etapas_ids:
+                raise UserError(_("Las etapas ya estan creadas "))
+            self.env["proyectodis.etapas"].create(
+                [
+                    {"proyectodis_id": proyecto.id, "etapa": etapa}
+                    for etapa in ("inicial", "realiza", "fabrica", "ensayo", "valida")
+                ]
+            )
+        return True
 
 
 class ProyectodisEtapas(models.Model):
@@ -253,16 +218,13 @@ class ProyectodisEtapas(models.Model):
     eta_dpto_id = fields.Many2one("hr.department", "Dpto. Responsable")
     eta_fechas_ok = fields.Boolean("Fechas Bloqueadas")
 
-    # --- Codigo v10 comentado (models/proyectodis_order.py l.227-234) ---
-    #     @api.multi
-    #     def action_cerrar_fechas(self):
-    #
-    #         if not self.eta_fecha_ini or not self.eta_fecha_fin :
-    #             raise exceptions.Warning(
-    #                     _("Tienes que establecer ambas fechas inciales para bloquear" ))
-    #
-    #         self.write({'eta_fechas_ok': True})
-    # --- Fin codigo v10 comentado ---
+    def action_cerrar_fechas(self):
+        for etapa in self:
+            if not etapa.eta_fecha_ini or not etapa.eta_fecha_fin:
+                raise UserError(
+                    _("Tienes que establecer ambas fechas inciales para bloquear")
+                )
+        self.write({"eta_fechas_ok": True})
 
 
 class ProyectodisOrderCompras(models.Model):

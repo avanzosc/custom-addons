@@ -1,55 +1,25 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <!-- Migracion v18: fichero v10 comentado (no se carga).
-    <openerp>
-    <data>
+  <!-- v10: ir.values (client_action_multi) -> binding_model_id en v18. -->
+  <record id="action_archiva_ov" model="ir.actions.server">
+    <field name="name">Archiva OV</field>
+    <field name="state">code</field>
+    <field name="model_id" ref="sale.model_sale_order_line" />
+    <field name="binding_model_id" ref="sale.model_sale_order_line" />
+    <field name="code">
+if records:
+    records.boton_archiva_ov()
+    </field>
+  </record>
 
-         <record id="action_archiva_ov"
-                model="ir.actions.server">
-            <field name="name">Archiva OV</field>
-            <field name="type">ir.actions.server</field>
-            <field name="state">code</field>
-            <field name="model_id" ref="sale.model_sale_order_line" />
-            <field name="binding_model_id" ref="sale.model_sale_order_line" />
-            <field name="code">
-    if records:
-       records.boton_archiva_ov()
-            </field>
-        </record>
-
-        <record id="action_archiva_ov_value" model="ir.values">
-            <field name="name">Archiva OV</field>
-            <field name="key">action</field>
-            <field name="key2">client_action_multi</field>
-            <field name="model">sale.order.line</field>
-            <field name="value"
-               eval="'ir.actions.server,%d' % ref('ina_md_ventas_view.action_archiva_ov')" />
-        </record>
-        <record id="action_borra_ov"
-                model="ir.actions.server">
-            <field name="name">Borra Linea OV</field>
-            <field name="type">ir.actions.server</field>
-            <field name="state">code</field>
-            <field name="model_id" ref="sale.model_sale_order_line" />
-            <field name="binding_model_id" ref="sale.model_sale_order_line" />
-            <field name="code">
-    if records:
-       records.boton_borra_ov()
-            </field>
-        </record>
-
-        <record id="action_borra_ov_value" model="ir.values">
-            <field name="name">Borra Linea OV</field>
-            <field name="key">action</field>
-            <field name="key2">client_action_multi</field>
-            <field name="model">sale.order.line</field>
-            <field name="value"
-               eval="'ir.actions.server,%d' % ref('ina_md_ventas_view.action_borra_ov')" />
-        </record>
-
-     </data>
-    </openerp>
-
-
-    -->
+  <record id="action_borra_ov" model="ir.actions.server">
+    <field name="name">Borra Linea OV</field>
+    <field name="state">code</field>
+    <field name="model_id" ref="sale.model_sale_order_line" />
+    <field name="binding_model_id" ref="sale.model_sale_order_line" />
+    <field name="code">
+if records:
+    records.boton_borra_ov()
+    </field>
+  </record>
 </odoo>

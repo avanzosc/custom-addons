@@ -1,25 +1,11 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
+# ruff: noqa: E501, E741
+# Lineas largas del codigo v10 (SQL):
 # ruff: noqa: E501
-# Migracion v18: solo se migran objetos y campos nuevos (con sus
-# computes). El resto del codigo v10 queda comentado ('# ').
-from datetime import datetime  # noqa: F401
+from datetime import datetime, timedelta  # noqa: F401
 
-from odoo import api, fields, models  # noqa: F401
-
-# --- Imports v10 comentados ---
-# -*- coding: utf-8 -*-
-##############################################################################
-# For copyright and license notices, see __openerp__.py file in root directory
-##############################################################################
-# from odoo import api, exceptions, fields, models, _
-# import openerp.addons.decimal_precision as dp
-
-# from datetime import datetime
-# from datetime import timedelta
-# import math
-
-# import openerp.addons.decimal_precision as dp
+from odoo import _, api, fields, models  # noqa: F401
+from odoo.exceptions import UserError, ValidationError  # noqa: F401
 
 
 class SaleMrpDatos(models.Model):

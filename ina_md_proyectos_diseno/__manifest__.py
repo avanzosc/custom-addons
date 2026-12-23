@@ -16,11 +16,8 @@
     "data": [
         "security/ir.model.access.csv",
         "views/proyectodis_order.xml",
-        # Migracion v18: wizard comentado (ver documento).
-        # "wizard/docu_proydis_ver.xml",
-        # La secuencia solo la usaba create() (comentado). En la BD migrada ya
-        # existe el ir.sequence 'proyectodis.order'; no se vuelve a cargar.
-        # "data/code_sequence.xml",
+        "wizard/docu_proydis_ver.xml",
+        "data/code_sequence.xml",
     ],
     "installable": True,
 }

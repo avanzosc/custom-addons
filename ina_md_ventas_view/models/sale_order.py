@@ -1,16 +1,6 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
-# ruff: noqa: E501
-# Migracion v18: solo se migran los campos nuevos (con sus computes y defaults).
-# El resto del codigo v10 queda comentado.
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
-
-# --- Codigo v10 comentado (models/sale_order.py l.8-10) ---
-# from odoo import api, exceptions, fields, models, _
-# from datetime import datetime,timedelta
-# from odoo.exceptions import Warning as UserError
-# --- Fin codigo v10 comentado ---
+from odoo.exceptions import UserError, ValidationError
 
 
 class SaleOrder(models.Model):
@@ -21,20 +11,9 @@ class SaleOrder(models.Model):
         for r in self:
             r.semana = r.fecha_confirmada.isocalendar()[1] if r.fecha_confirmada else 0
 
-    # requested_date (de sale_order_dates v10) no es un campo nuevo: en v12
-    # pasa a ser commitment_date ("Fecha de entrega") del modulo sale, y la
-    # BD migrada ya tiene sus datos en commitment_date. Se deja comentado.
-    # --- Codigo v10 comentado (models/sale_order.py l.22-30) ---
-    #     requested_date = fields.Datetime('Fecha Prevista',
-    #                                      help="Fecha de entrega Prevista al cliente.\n "
-    #                           "Deja este campo vacio si quieres que se procese el envio "
-    #                           "lo antes posible. En este caso la fecha estimada se "
-    #                           "calculara utilizando el metodo por defecto, basado en "
-    #                           "el tiempo de entrega del producto y los dias de seguridad "
-    #                           "configurados en el sistema.", copy=True,
-    #                       default=lambda self: fields.Date.context_today(self)
-    #                           )
-    # --- Fin codigo v10 comentado ---
+    # v10: requested_date (de sale_order_dates) es en v18 commitment_date
+    # ("Fecha de entrega") del modulo sale; la BD migrada ya tiene ahi los
+    # datos. Todo el codigo usa commitment_date.
     plazo_entrega = fields.Char(
         "Plazo de Entrega", help="Plazo de entrega, principalmente para ofertas"
     )
@@ -69,78 +48,79 @@ class SaleOrder(models.Model):
     persona_cliente = fields.Char("Persona de contacto")
 
     # email_contacto apunta al modelo partner.contacto, que lo crea el modulo
-    # ina_mc_partner_contactos (aun no migrado a v18). Se deja comentado.
-    # --- Codigo v10 comentado (models/sale_order.py l.47-47) ---
+    # ina_mc_partner_contactos (no migrado a v18). Se deja comentado; el codigo
+    # que lo usa comprueba antes si el campo existe.
     #     email_contacto = fields.Many2one('partner.contacto', string='Email Contacto' )
-    # --- Fin codigo v10 comentado ---
     semana = fields.Integer(compute="_compute_semana")
 
     def _default_responsable_ventas(self):
         return self.env.user.has_group("sales_team.group_sale_salesman_all_leads")
 
-    # --- Codigo v10 comentado (models/sale_order.py l.59-119) ---
-    #     @api.multi
-    #     @api.onchange('partner_shipping_id', 'partner_id')
-    #     def onchange_partner_shipping_id(self):
-    #         super(SaleOrder, self).onchange_partner_shipping_id()
-    #         if self.partner_id != self.partner_shipping_id:
-    #            for r in self.partner_shipping_id.agents:
-    #                if r.user_id:
-    #                   self.user_id=r.user_id
-    #                else:
-    #                   self.user_id=self.env.user.id
-    #                break
-    #
-    #
-    #     @api.multi
-    #     @api.onchange('fecha_confirmada')
-    #     def onchange_fecha_confirmada(self):
-    #         self.notificado_email_clien= False
-    #
-    #     @api.multi
-    #     @api.onchange('client_order_ref')
-    #     def onchange_client_order_ref(self):
-    #         if self.client_order_ref:
-    #            sql="select name from sale_order where client_order_ref='%s' and partner_id=%s " %(self.client_order_ref, self.partner_id.id )
-    #            self.env.cr.execute(sql)
-    #            res= self.env.cr.dictfetchall()
-    #            for r in res:
-    #                 w_nam=r['name']
-    #                 raise exceptions.Warning(
-    #                     _('Parece que este pedido ya existe para este cliente en la orden %s' %(w_nam) ))
-    #
-    #
-    #     @api.model
-    #     def create(self, vals):
-    #
-    # #       if not vals.get('requested_date'):
-    # #          vals['requested_date']= fields.Date.context_today(self)
-    #
-    #         vals['fecha_confirmada'] = vals.get('requested_date')
-    #
-    #         if vals.get('requested_date') < fields.Date.context_today(self):
-    #            vals['fecha_confirmada']  = vals['requested_date'] = fields.Date.context_today(self)
-    #
-    #         return super(SaleOrder, self).create(vals)
-    #
-    #     @api.multi
-    #     def write(self, vals):
-    #         if 'fecha_confirmada' in vals and   vals.get('fecha_confirmada') and self.procurement_group_id:
-    #            move_ids=self.env['stock.move'].search([('group_id','=', self.procurement_group_id.id), ('state', '!=', 'done') ])
-    #            for move in move_ids :
-    #               move.write({'date_expected': vals['fecha_confirmada']})
-    #         if 'requested_date' in vals and   vals.get('requested_date'):
-    #             if vals['requested_date']>self.fecha_confirmada:
-    #                    vals['fecha_confirmada'] = vals.get('requested_date')
-    #
-    #         res = super(SaleOrder, self).write(vals)               #grabamos con super
-    #         return res
-    #
-    #     def button_seguir_ov(self):
-    #         for r in self:
-    #            r.seguir_ov = True
-    #
-    # --- Fin codigo v10 comentado ---
+    @api.onchange("partner_shipping_id", "partner_id")
+    def _onchange_ina_partner_shipping_user(self):
+        # v10: comercial del agente de la direccion de entrega (sale_commission).
+        partner = self.partner_shipping_id
+        campo = next((c for c in ("agent_ids", "agents") if c in partner._fields), None)
+        if not campo or self.partner_id == partner:
+            return
+        for agente in partner[campo][:1]:
+            self.user_id = agente.user_id or self.env.user
+
+    @api.onchange("fecha_confirmada")
+    def onchange_fecha_confirmada(self):
+        self.notificado_email_clien = False
+
+    @api.onchange("client_order_ref")
+    def onchange_client_order_ref(self):
+        if self.client_order_ref:
+            existe = self.search(
+                [
+                    ("client_order_ref", "=", self.client_order_ref),
+                    ("partner_id", "=", self.partner_id.id),
+                    ("id", "!=", self._origin.id or 0),
+                ],
+                limit=1,
+            )
+            if existe:
+                raise UserError(
+                    _(
+                        "Parece que este pedido ya existe para este cliente en "
+                        "la orden %s",
+                        existe.name,
+                    )
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        hoy = fields.Datetime.to_datetime(fields.Date.context_today(self))
+        for vals in vals_list:
+            fecha = fields.Datetime.to_datetime(vals.get("commitment_date"))
+            if not fecha or fecha < hoy:
+                vals["commitment_date"] = fecha = hoy
+            vals["fecha_confirmada"] = fecha
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("fecha_confirmada"):
+            for order in self.filtered("procurement_group_id"):
+                self.env["stock.move"].search(
+                    [
+                        ("group_id", "=", order.procurement_group_id.id),
+                        ("state", "not in", ("done", "cancel")),
+                    ]
+                ).write({"date": vals["fecha_confirmada"]})
+        if vals.get("commitment_date"):
+            nueva = fields.Datetime.to_datetime(vals["commitment_date"])
+            pedidos = self.filtered(
+                lambda o: o.fecha_confirmada and nueva > o.fecha_confirmada
+            )
+            if pedidos and "fecha_confirmada" not in vals:
+                super(SaleOrder, pedidos).write({"fecha_confirmada": nueva})
+        return super().write(vals)
+
+    def button_seguir_ov(self):
+        for r in self:
+            r.seguir_ov = True
 
     def button_crear_inci(self):
         for r in self:
@@ -148,50 +128,19 @@ class SaleOrder(models.Model):
                 raise UserError(_("Ya ha sido creada la incidencia "))
             self.env["sale.order.incidencia"].create({"name": r.id})
 
-    # --- Codigo v10 comentado (models/sale_order.py l.130-171) ---
-    #
-    #
-    #     @api.model
-    #     def action_confirm(self):
-    #
-    #         for ov in self:
-    #             ov.date_order = fields.Date.context_today(self)
-    #             if ov.date_order > ov.fecha_confirmada or ov.date_order>ov.requested_date:
-    #                raise exceptions.Warning(
-    #                  _('Comprueba las fechas de entrega, no son correctas '))
-    #             if not ov.email_contacto :
-    #                raise exceptions.Warning(
-    #                  _('Es obligatorio tener Email de contacto '))
-    #
-    #         super(SaleOrder, self).action_confirm()
-    #         return True
-    #
-    #
-    # #   def Nada_write(self, vals):
-    # #       if 'fecha_confirmada' in vals and   vals.get('fecha_confirmada'):
-    # #          sale_order_lines = self.filtered(lambda move: move.procurement_id.sale_line_id and move.product_id.expense_policy == 'no').mapped('procurement_id.sale_line_id')
-    # #          for line in sale_order_lines:
-    # #              line.qty_delivered = line._get_delivered_qty()
-    #
-    # #  **********************************
-    # #       for move in self:
-    # #           if move.picking_id and move.picking_id.group_id:
-    # #               picking = move.picking_id
-    # #               order = self.env['sale.order'].sudo().search([('procurement_group_id', '=', picking.group_id.id)])
-    # #               picking.message_post_with_view(
-    # #                   'mail.message_origin_link',
-    # #                   values={'self': picking, 'origin': order},
-    # #                   subtype_id=self.env.ref('mail.mt_note').id)
-    # #       return result
-    #
-    # #           self.env['stock.move'].search([
-    # #               ('group_id', 'in', self.group_id), ('state', '!=', 'done')
-    # #           ]).write({'date_expected': vals['fecha_confirmada']})
-    # #  **********************************
-    #
-    # #       res = super(SaleOrder, self).write(vals)               #grabamos con super
-    # #       return res
-    # --- Fin codigo v10 comentado ---
+    def action_confirm(self):
+        hoy = fields.Date.context_today(self)
+        for ov in self:
+            if (
+                not ov.fecha_confirmada
+                or not ov.commitment_date
+                or ov.fecha_confirmada.date() < hoy
+                or ov.commitment_date.date() < hoy
+            ):
+                raise UserError(_("Comprueba las fechas de entrega, no son correctas "))
+            if "email_contacto" in ov._fields and not ov.email_contacto:
+                raise UserError(_("Es obligatorio tener Email de contacto "))
+        return super().action_confirm()
 
 
 class SaleOrderLine(models.Model):
@@ -205,23 +154,26 @@ class SaleOrderLine(models.Model):
                 r.fecha_confirmada and r.fecha_confirmada < now and r.pendiente_ov
             )
 
-    @api.depends("product_uom_qty", "qty_delivered", "estado")
+    # v10: estado 'done' (bloqueado) -> en v18 es el campo locked.
+    @api.depends("product_uom_qty", "qty_delivered", "estado", "order_id.locked")
     def _compute_pendiente_ov(self):
         for r in self:
             # v10 comparaba con product_qty; en v18 sale.order.line no tiene
             # ese campo, se usa product_uom_qty.
             r.pendiente_ov = bool(
                 r.qty_delivered < r.product_uom_qty
-                and r.order_id.state not in ("done", "cancel")
+                and r.order_id.state != "cancel"
+                and not r.order_id.locked
             )
 
-    @api.depends("product_uom_qty", "qty_delivered", "estado")
+    @api.depends("product_uom_qty", "qty_delivered", "estado", "order_id.locked")
     def _compute_parciales_ov(self):
         for r in self:
             r.parciales_ov = bool(
                 r.qty_delivered > 0
                 and r.qty_delivered < r.product_uom_qty
-                and r.order_id.state not in ("done", "cancel")
+                and r.order_id.state != "cancel"
+                and not r.order_id.locked
             )
 
     @api.depends("product_uom_qty", "qty_delivered", "discount", "price_unit", "tax_id")
@@ -265,260 +217,103 @@ class SaleOrderLine(models.Model):
         store=True,
     )
 
-    # --- Codigo v10 comentado (models/sale_order.py l.224-478) ---
-    #
-    #     @api.model
-    #     def create(self, vals):
-    #         if vals.get('price_unit') == 0:
-    #            raise exceptions.Warning(
-    #                  _("El precio unitario no puede ser 0." ))
-    #
-    #         return super(SaleOrderLine, self).create(vals)
-    #
-    #     @api.model
-    #     def write(self, vals):
-    #         if 'price_unit' in vals and vals.get('price_unit') == 0:   # miramos si viene el campo modificado "actual" y si el valor es True
-    #            raise exceptions.Warning(
-    #                  _("El precio unitario no puede ser 0." ))
-    #
-    #         res = super(SaleOrderLine, self).write(vals)               #grabamos con super
-    #         return res
-    #
-    #     @api.multi
-    #     def boton_archiva_ov(self):
-    #
-    #         ov_ids= self.env['sale.order.line'].browse(self.env.context.get('active_ids'))
-    #         for r in ov_ids:
-    #
-    #             if r.order_id.state=="done":
-    #                continue
-    #             if r.order_id.state=="cancel":
-    #                continue
-    #             if r.order_id.invoice_status== 'to invoice':
-    #                raise UserError('No puedes Archivar un pedido pendiente de Facturar.')
-    #
-    #             r.order_id.write({'state':'done'})
-    #             for p in r.order_id.picking_ids:
-    #                if p.state not in ('done','cancel'):
-    #                   p.action_cancel()
-    #
-    #     @api.multi
-    #     def boton_archiva_ov_OLD(self):
-    #
-    #         active_ids=self.env.context.get('active_ids',[])
-    #         if len(active_ids) > 1:
-    #             raise exceptions.ValidationError(_('Debe marcar solamente 1 linea y archivara el pedido completo'))
-    #             return False
-    #
-    #         ov_ids= self.env['sale.order.line'].browse(self.env.context.get('active_ids'))
-    #
-    #         if ov_ids.order_id.state=="done":
-    #            raise exceptions.Warning(
-    #                  _("Ya esta archivada la %s" %ov_ids.order_id.name ))
-    #         if ov_ids.order_id.state=="cancel":
-    #            raise exceptions.Warning(
-    #                  _("Esta cancelada la %s " %ov_ids.order_id.name ))
-    #         if ov_ids.order_id.invoice_status== 'to invoice':
-    #            raise UserError('No puedes Archivar un pedido pendiente de Facturar.')
-    #
-    # # #### Anulo lo siguiente, porque ahora cancelare los movimientos y el stock picking   03-06-2020
-    # #       for lin in ov_ids.order_id.order_line:
-    # #         for move in lin.move_ids:
-    # #              if move.state not in ('done', 'cancel'):
-    # #                 raise exceptions.Warning(
-    # #                    _("Aun tiene movimientos pendientes, tienes que cancelarlos antes. %s" %ov_ids.order_id.name ))
-    #
-    #         ov_ids.order_id.write({'state':'done'})
-    # #
-    #         for p in ov_ids.order_id.picking_ids:
-    #            if p.state not in ('done','cancel'):
-    #               p.action_cancel()
-    #
-    #     @api.multi
-    #     def boton_borra_ov(self):
-    #
-    #         active_ids=self.env.context.get('active_ids',[])
-    #         if len(active_ids) > 1:
-    #             raise exceptions.ValidationError(_('Debe marcar solamente 1 linea'))
-    #             return False
-    #
-    #         ov_ids= self.env['sale.order.line'].browse(self.env.context.get('active_ids'))
-    #
-    #         if ov_ids.qty_delivered>0:
-    #            raise exceptions.Warning(
-    #                  _("Esta linea tiene cantidad recibida, no se puede borrar" ))
-    #
-    #         if not ov_ids.procurement_ids.move_ids:  # NO tiene movimientos de stock
-    #            revision_obj = self.env['sale.revision']
-    #            revision_values = {
-    #                    'sale_link_id': ov_ids.order_id.id,
-    #                    'name': ov_ids.order_id.name,
-    #                    'quotation_date': ov_ids.order_id.date_order,
-    #                    'revision': ov_ids.order_id.revision,
-    #                    'amount_untaxed': ov_ids.order_id.amount_untaxed,
-    #                    'amount_tax': ov_ids.order_id.amount_tax,
-    #                    'amount_total': ov_ids.order_id.amount_total,
-    #                    'currency_id': ov_ids.order_id.currency_id.id,
-    #                    'revision_date': datetime.today(),
-    #                    'sale_revision_line': [],
-    #                }
-    #            revision_lines_values = []
-    #            for i in ov_ids.order_id.order_line:
-    #                  revision_lines_values.append((0, 0, {
-    #                        'product_id': i.product_id.id,
-    #                        'sale_revision_id': ov_ids.order_id.revision,
-    #                        'product_uom_qty': i.product_qty,
-    #                        'product_uom': i.product_uom.id,
-    #                        'unit_price': i.price_unit,
-    #                        'subtotal': i.price_subtotal,
-    #                        'discount': i.discount,
-    #                  }))
-    #            revision_values['sale_revision_line'] = revision_lines_values
-    #            revision_obj.create(revision_values)
-    #            revision = ov_ids.order_id.revision + 1
-    #            ov_ids.order_id.write({'revision': revision})
-    #
-    #            self._cr.execute("DELETE from sale_order_line where id=%s " %(ov_ids.id) )
-    #
-    #            return True
-    #
-    #         if ov_ids.order_id.state=="done":
-    #            raise exceptions.Warning(
-    #                  _("Ya esta archivada la %s" %ov_ids.order_id.name ))
-    #         if ov_ids.order_id.state == "cancel":
-    #            raise exceptions.Warning(
-    #                  _("Esta cancelada la %s " %ov_ids.order_id.name ))
-    #
-    #         for p in ov_ids.procurement_ids.move_ids:
-    #             if p.state == 'done':
-    #                raise UserError('No puedes Borrar esta linea, Tiene movimientos de existencias en estado Hecho .')
-    #             else:
-    #                revision_obj = self.env['sale.revision']
-    #                revision_values = {
-    #                    'sale_link_id': ov_ids.order_id.id,
-    #                    'name': ov_ids.order_id.name,
-    #                    'quotation_date': ov_ids.order_id.date_order,
-    #                    'revision': ov_ids.order_id.revision,
-    #                    'amount_untaxed': ov_ids.order_id.amount_untaxed,
-    #                    'amount_tax': ov_ids.order_id.amount_tax,
-    #                    'amount_total': ov_ids.order_id.amount_total,
-    #                    'currency_id': ov_ids.order_id.currency_id.id,
-    #                    'revision_date': datetime.today(),
-    #                    'sale_revision_line': [],
-    #                }
-    #                revision_lines_values = []
-    #                for i in ov_ids.order_id.order_line:
-    #                    revision_lines_values.append((0, 0, {
-    #                        'product_id': i.product_id.id,
-    #                        'sale_revision_id': ov_ids.order_id.revision,
-    #                        'product_uom_qty': i.product_qty,
-    #                        'product_uom': i.product_uom.id,
-    #                        'unit_price': i.price_unit,
-    #                        'subtotal': i.price_subtotal,
-    #                        'discount': i.discount,
-    #                    }))
-    #                revision_values['sale_revision_line'] = revision_lines_values
-    #                revision_obj.create(revision_values)
-    #                revision = ov_ids.order_id.revision + 1
-    #                ov_ids.order_id.write({'revision': revision})
-    #
-    #                for s in p.linked_move_operation_ids:
-    #                    if s.operation_id.picking_id.state != 'done':
-    # #                     s.operation_id.unlink()
-    #                       s.operation_id.write({'product_qty':0})
-    #
-    #                p.filtered(lambda r: r.state != 'cancel').action_cancel()
-    #                self._cr.execute("UPDATE sale_order_line  set product_uom_qty=0 where id=%s " %(ov_ids.id) )
-    #                ov_ids.sudo().write({'name':'*** ANULADO ***'} )
-    #                ov_ids._compute_amount()
-    #
-    #
-    #     @api.one
-    #     def procesar_ov(self, sub_id, recep ):  # tipo=1 para consumir  tipo=2 para alta en inventario producto fabricado
-    #         qty_sub = self.recibido  # no tengo en cuenta el deshecho
-    #
-    #         for move in sub_id.terminado_ids:
-    #             if move.state in ('done', 'cancel'):
-    #                continue   # los hechos paso de ellos.
-    #
-    #             qty = qty_sub
-    #             if move.product_uom_qty==self.recibido:
-    #                move.action_done()
-    #             elif move.product_uom_qty==(self.recibido + self.deshecho) and self.deshecho>0 and self.recibido>0:
-    #                nuevo_move=move.dividir(qty)
-    #                nuevo_move.action_done()
-    #                move.action_cancel()
-    #             elif move.product_uom_qty>(self.recibido) and self.recibido>0:
-    #                nuevo_move=move.dividir(qty)
-    #                nuevo_move.action_done()
-    #                if self.deshecho>0:
-    #                   move.write({'product_uom_qty':move.product_uom_qty - self.deshecho})
-    #             elif move.product_uom_qty==self.deshecho and self.recibido==0:
-    #                move.action_cancel()
-    #             #elif move.product_uom_qty>self.deshecho and self.recibido==0:
-    #                #move.action_cancel()
-    #             else:
-    #                sw=0
-    #
-    #
-    #     @api.multi
-    #     def _prepare_stock_moves(self, picking):
-    #         """ Prepare the stock moves data for one order line. This function returns a list of
-    #         dictionary ready to be used in stock.move's create()
-    #         """
-    #         self.ensure_one()
-    #         res = []
-    #         if self.product_id.type not in ['product', 'consu']:
-    #             return res
-    #         qty = 0.0
-    #         price_unit = self._get_stock_move_price_unit()
-    #         for move in self.move_ids.filtered(lambda x: x.state != 'cancel'):
-    #             qty += move.product_qty
-    #
-    #         template = {
-    #             'name': self.name or '',
-    #             'product_id': self.product_id.id,
-    #             'product_uom': self.product_uom.id,
-    #             'date': self.order_id.date_order,
-    #             'date_expected': self.fecha_prevista,
-    #             'location_id': self.order_id.partner_id.property_stock_supplier.id,
-    #             'location_dest_id': self.order_id._get_destination_location(),
-    #             'picking_id': picking.id,
-    #             'partner_id': self.order_id.dest_address_id.id,
-    #             'move_dest_id': False,
-    #             'state': 'draft',
-    #             'sale_line_id': self.id,
-    #             'company_id': self.order_id.company_id.id,
-    #             'price_unit': price_unit,
-    #             'picking_type_id': self.order_id.picking_type_id.id,
-    #             'group_id': self.order_id.group_id.id,
-    #             'procurement_id': False,
-    #             'origin': self.order_id.name,
-    #             'route_ids': self.order_id.picking_type_id.warehouse_id and [(6, 0, [x.id for x in self.order_id.picking_type_id.warehouse_id.route_ids])] or [],
-    #             'warehouse_id': self.order_id.picking_type_id.warehouse_id.id,
-    #         }
-    #         # Fullfill all related procurements with this po line
-    #         diff_quantity = self.product_qty - qty
-    #
-    #
-    #         for procurement in self.procurement_ids.filtered(lambda p: p.state != 'cancel'):
-    #             # If the procurement has some moves already, we should deduct their quantity
-    #             sum_existing_moves = sum(x.product_qty for x in procurement.move_ids if x.state != 'cancel')
-    #             existing_proc_qty = procurement.product_id.uom_id._compute_quantity(sum_existing_moves, procurement.product_uom)
-    #             procurement_qty = procurement.product_uom._compute_quantity(procurement.product_qty, self.product_uom) - existing_proc_qty
-    #             if float_compare(procurement_qty, 0.0, precision_rounding=procurement.product_uom.rounding) > 0 and float_compare(diff_quantity, 0.0, precision_rounding=self.product_uom.rounding) > 0:
-    #                 tmp = template.copy()
-    #                 tmp.update({
-    #                     'product_uom_qty': min(procurement_qty, diff_quantity),
-    #                     'move_dest_id': procurement.move_dest_id.id,  # move destination is same as procurement destination
-    #                     'procurement_id': procurement.id,
-    #                     'propagate': procurement.rule_id.propagate,
-    #                 })
-    #                 res.append(tmp)
-    #                 diff_quantity -= min(procurement_qty, diff_quantity)
-    #         if float_compare(diff_quantity, 0.0,  precision_rounding=self.product_uom.rounding) > 0:
-    #             template['product_uom_qty'] = diff_quantity
-    #             res.append(template)
-    #
-    #         return res
-    # --- Fin codigo v10 comentado ---
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            # Las lineas de seccion / nota no tienen precio.
+            if not vals.get("display_type") and vals.get("price_unit") == 0:
+                raise UserError(_("El precio unitario no puede ser 0."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "price_unit" in vals and vals.get("price_unit") == 0:
+            if self.filtered(lambda line: not line.display_type):
+                raise UserError(_("El precio unitario no puede ser 0."))
+        return super().write(vals)
+
+    def boton_archiva_ov(self):
+        # v10 pasaba el pedido a estado 'done'; en v18 es bloquear (locked).
+        for r in self:
+            order = r.order_id
+            if order.locked or order.state == "cancel":
+                continue
+            if order.invoice_status == "to invoice":
+                raise UserError(
+                    _("No puedes Archivar un pedido pendiente de Facturar.")
+                )
+            order.action_lock()
+            order.picking_ids.filtered(
+                lambda p: p.state not in ("done", "cancel")
+            ).action_cancel()
+
+    def _crear_revision_ov(self, order):
+        # v10: sale.revision venia de ina_md_ventas_nueva_revision (no
+        # migrado); solo se crea la revision si el modelo existe.
+        if "sale.revision" not in self.env or "revision" not in order._fields:
+            return
+        self.env["sale.revision"].create(
+            {
+                "sale_link_id": order.id,
+                "name": order.name,
+                "quotation_date": order.date_order,
+                "revision": order.revision,
+                "amount_untaxed": order.amount_untaxed,
+                "amount_tax": order.amount_tax,
+                "amount_total": order.amount_total,
+                "currency_id": order.currency_id.id,
+                "revision_date": fields.Datetime.now(),
+                "sale_revision_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": i.product_id.id,
+                            "sale_revision_id": order.revision,
+                            "product_uom_qty": i.product_uom_qty,
+                            "product_uom": i.product_uom.id,
+                            "unit_price": i.price_unit,
+                            "subtotal": i.price_subtotal,
+                            "discount": i.discount,
+                        },
+                    )
+                    for i in order.order_line
+                ],
+            }
+        )
+        order.write({"revision": order.revision + 1})
+
+    def boton_borra_ov(self):
+        if len(self) > 1:
+            raise ValidationError(_("Debe marcar solamente 1 linea"))
+        line = self
+        order = line.order_id
+        if line.qty_delivered > 0:
+            raise UserError(_("Esta linea tiene cantidad recibida, no se puede borrar"))
+        if not line.move_ids:  # NO tiene movimientos de stock
+            self._crear_revision_ov(order)
+            # v10 borraba la linea por SQL (el ORM no deja borrar lineas de
+            # pedidos confirmados).
+            self.env.flush_all()
+            self.env.cr.execute("DELETE FROM sale_order_line WHERE id = %s", (line.id,))
+            self.env.invalidate_all()
+            return True
+        if order.locked:
+            raise UserError(_("Ya esta archivada la %s", order.name))
+        if order.state == "cancel":
+            raise UserError(_("Esta cancelada la %s ", order.name))
+        if line.move_ids.filtered(lambda m: m.state == "done"):
+            raise UserError(
+                _(
+                    "No puedes Borrar esta linea, Tiene movimientos de "
+                    "existencias en estado Hecho ."
+                )
+            )
+        self._crear_revision_ov(order)
+        line.move_ids.filtered(lambda m: m.state != "cancel")._action_cancel()
+        line.sudo().write({"product_uom_qty": 0, "name": "*** ANULADO ***"})
+        return True
+
+    # v10: procesar_ov y _prepare_stock_moves eran copias del codigo de
+    # compras/subcontratacion (usan recibido, deshecho, procurement_ids, ...
+    # que no existen en lineas de venta) y no se llamaban desde ningun sitio.
+    # No se migran.

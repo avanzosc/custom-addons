@@ -26,29 +26,12 @@ class ProyectoDocus(models.Model):
     )
     nota = fields.Text(copy=False)
 
-    # action_ver_docu usa el wizard docu.proy.ver (comentado).
-    # --- Codigo v10 comentado (models/proyecto_docus.py l.28-47) ---
-    #     @api.multi
-    #     def action_ver_docu(self):
-    # #       product_ids = self.with_context(active_test=False).product_variant_ids.ids
-    #
-    #         ver_obj= self.env['docu.proy.ver']
-    #
-    # # Me aseguro que tenga registro la tabla de wizard
-    #         id_obj1= ver_obj.search ([ ('id','>=', 0 ) ],limit=1)   # traduzco al id como id
-    #         if not id_obj1:
-    #            val={ }
-    #            obj_id=ver_obj.create(val)  # devuelve el id como entero
-    #         else:
-    #            obj_id=id_obj1[0]
-    #
-    #         id_obj1= ver_obj.search ([ ('id','>=',0 ) ],limit=1)   # traduzco al id como id
-    #         obj_id=id_obj1[0]
-    #         obj_id.write({'docu':self.fichero, 'carpeta':self.carpeta})
-    #         fichero=obj_id.ver_docu_proy()
-    #         return fichero
-    #
-    # --- Fin codigo v10 comentado ---
+    def action_ver_docu(self):
+        self.ensure_one()
+        wizard = self.env["docu.proy.ver"].create(
+            {"docu": self.fichero, "carpeta": self.carpeta}
+        )
+        return wizard.ver_docu_proy()
 
     # ver_docu_proy y buscar_dto se mantienen: los usa el compute de
     # existe_fichero.

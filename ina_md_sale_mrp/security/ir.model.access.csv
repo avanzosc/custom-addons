@@ -17,3 +17,14 @@ access_sale_mrp_sugerencia_corte_user,sale.mrp.sugerencia.corte user,model_sale_
 access_sale_mrp_datos_consumo_user,sale.mrp.datos.consumo user,model_sale_mrp_datos_consumo,base.group_user,1,1,1,1
 access_sale_mrp_datos_consumo_lineas_user,sale.mrp.datos.consumo.lineas user,model_sale_mrp_datos_consumo_lineas,base.group_user,1,1,1,1
 access_sale_mrp_resumen_user,sale.mrp.resumen user,model_sale_mrp_resumen,base.group_user,1,1,1,1
+access_wiz_sale_mrp_user,wiz.sale.mrp user,model_wiz_sale_mrp,base.group_user,1,1,1,1
+access_wiz_sale_mrp_suger_compras_user,wiz.sale.mrp.suger.compras user,model_wiz_sale_mrp_suger_compras,base.group_user,1,1,1,1
+access_wiz_sale_mrp_suger_fabrica_user,wiz.sale.mrp.suger.fabrica user,model_wiz_sale_mrp_suger_fabrica,base.group_user,1,1,1,1
+access_wiz_sale_mrp_suger_subcon_user,wiz.sale.mrp.suger.subcon user,model_wiz_sale_mrp_suger_subcon,base.group_user,1,1,1,1
+access_wiz_sale_mrp_suger_corte_user,wiz.sale.mrp.suger.corte user,model_wiz_sale_mrp_suger_corte,base.group_user,1,1,1,1
+access_wiz_sale_mrp_export_user,wiz.sale.mrp.export user,model_wiz_sale_mrp_export,base.group_user,1,1,1,1
+access_wiz_crear_oc_sale_mrp_user,wiz.crear.oc.sale.mrp user,model_wiz_crear_oc_sale_mrp,base.group_user,1,1,1,1
+access_wiz_crear_of_sale_mrp_user,wiz.crear.of.sale.mrp user,model_wiz_crear_of_sale_mrp,base.group_user,1,1,1,1
+access_wiz_crear_subcon_sale_mrp_user,wiz.crear.subcon.sale.mrp user,model_wiz_crear_subcon_sale_mrp,base.group_user,1,1,1,1
+access_wiz_crear_oc_origen_sale_mrp_user,wiz.crear.oc.origen.sale.mrp user,model_wiz_crear_oc_origen_sale_mrp,base.group_user,1,1,1,1
+access_wiz_import_sale_mps_user,wiz.import.sale.mps user,model_wiz_import_sale_mps,base.group_user,1,1,1,1

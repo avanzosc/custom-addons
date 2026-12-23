@@ -1,42 +1,33 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version='1.0' encoding='UTF-8' ?>
 <odoo>
-  <!-- Migracion v18: fichero v10 comentado (no se carga).
-    <openerp>
-        <data>
+  <record id="wiz_proyecto_crear_oc_critica" model="ir.ui.view">
+    <field name="name">wiz_proyecto_crear_oc_critica_form</field>
+    <field name="model">wiz.proyecto.crear.oc.critica</field>
+    <field name="arch" type="xml">
+      <form string="Wizard para Crear Pedidos Criticos">
+        <group string="Sugerencias">
+          <field name="fecha_pedido" class="oe_inline" widget="date" />
+        </group>
+        <footer>
+          <button
+            name="action_crear_oc"
+            string="Crear Pedidos"
+            type="object"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-            <record id="wiz_proyecto_crear_oc_critica" model="ir.ui.view">
-                <field name="name">wiz_proyecto_crear_oc_critica_form</field>
-                <field name="model">wiz.proyecto.crear.oc.critica</field>
-                <field name="arch" type="xml">
-                <form string="Wizard para Crear Pedidos Criticos">
-                    <group string="Sugerencias" >
-                         <field name="fecha_pedido" class="oe_inline" widget="date" />
-                    </group>
-                    <footer>
-                       <button icon="gtk-execute" name="action_crear_oc" string="Crear Pedidos" type="object" class="oe_highlight" />   - >
-                       <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
-                    </footer>
-                </form>
-                </field>
-            </record>
-
-            <record id="action_wiz_proyecto_crear_oc_critica" model="ir.actions.act_window">
-                <field name="name">Crear OCs</field>
-                <field name="type">ir.actions.act_window</field>
-                <field name="res_model">wiz.proyecto.crear.oc.critica</field>
-                <field name="view_type">form</field>
-                <field name="view_mode">form</field>
-                <field name="target">new</field>
-            </record>
-
-    <! - ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  - >
-            <act_window id="action_wiz_proyecto_crear_oc_critica"
-                multi="True"
-                key2="client_action_multi" name="Crear Pedidos Compra"
-                res_model="wiz.proyecto.crear.oc.critica" src_model="proyecto.sugerencia.critica.compra"
-                view_mode="form" target="new" view_type="form" />
-    <! -  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     - >
-        </data>
-    </openerp>
-    -->
+  <!-- ****** Lo siguiente pone la ACCION EN EL MAS, que sale cuando pinchas un tree  -->
+  <record id="action_wiz_proyecto_crear_oc_critica" model="ir.actions.act_window">
+    <field name="name">Crear Pedidos Compra</field>
+    <field name="res_model">wiz.proyecto.crear.oc.critica</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="model_proyecto_sugerencia_critica_compra" />
+  </record>
+  <!--  si arriba ponemos multi="True" forzamos a que solo aparezca en el tree     -->
 </odoo>

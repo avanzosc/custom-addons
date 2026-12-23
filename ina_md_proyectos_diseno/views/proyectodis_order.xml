@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <!-- Migracion v18: se muestran los objetos y campos nuevos. Los botones a
-         metodos comentados quedan comentados. -->
   <record id="view_proyectodis_order_form" model="ir.ui.view">
     <field name="name">proyectodis.order.form</field>
     <field name="model">proyectodis.order</field>
     <field name="arch" type="xml">
       <form string="Proyectos de Diseño Ingenieria">
         <header>
-          <!-- v10 comentado (views/proyectodis_order.xml l.11-12):
-                                    <button name="action_cancel" states="draft,inicial,realiza,fabrica,verifica,valida" string="Cancelar proyecto" type="object" class="oe_highlight" confirm="Estas seguro ?" />
-                                    <button name="action_close" states="fabricado" string="Cerrar proyecto" type="object" class="oe_highlight" />
-                    -->
+          <button
+            name="action_cancel"
+            invisible="state not in ('draft', 'inicial', 'realiza', 'fabrica', 'verifica', 'valida')"
+            string="Cancelar proyecto"
+            type="object"
+            class="oe_highlight"
+            confirm="Estas seguro ?"
+          />
+          <!-- v10: states="fabricado", estado que no existe en este modelo
+               (el boton nunca se veia); se muestra en Validacion. -->
+          <button
+            name="action_close"
+            invisible="state != 'valida'"
+            string="Cerrar proyecto"
+            type="object"
+            class="oe_highlight"
+          />
           <field
             name="state"
             widget="statusbar"
@@ -68,13 +79,14 @@
           </group>
           <notebook>
             <page string="Etapas" name="etapas">
-              <!-- v10 comentado (views/proyectodis_order.xml l.62-66):
-                                                    <button name="action_crear_etapas" string="Crear Etapas"
-                                                            help="Crear las etapas de diseño"
-                                                            type="object" class="oe_highlight"
-                                                            attrs="{'invisible': [('etapas', '=', True)]}"
-                                                            />
-                            -->
+              <button
+                name="action_crear_etapas"
+                string="Crear Etapas"
+                help="Crear las etapas de diseño"
+                type="object"
+                class="oe_highlight"
+                invisible="etapas"
+              />
               <field name="line_etapas_ids">
                 <list string="Etapas" editable="bottom">
                   <field name="etapa" />
@@ -82,10 +94,13 @@
                   <field name="eta_fecha_ini" readonly="eta_fechas_ok" widget="date" />
                   <field name="eta_fecha_fin" readonly="eta_fechas_ok" widget="date" />
                   <field name="eta_fechas_ok" readonly="1" />
-                  <!-- v10 comentado (views/proyectodis_order.xml l.74-75):
-                                                                    <button type="object" name="action_cerrar_fechas" string="Bloquear fechas"
-                                                                        attrs="{'invisible': [('eta_fechas_ok', '=', True) ]}"  icon="fa-times"  />
-                                    -->
+                  <button
+                    type="object"
+                    name="action_cerrar_fechas"
+                    string="Bloquear fechas"
+                    invisible="eta_fechas_ok"
+                    icon="fa-times"
+                  />
                   <field name="eta_fecha_ini_real" widget="date" />
                   <field name="eta_fecha_fin_real" widget="date" />
                   <field name="eta_validado" />
@@ -106,9 +121,13 @@
               <field name="line_documen_ids">
                 <list string="Documentos" editable="bottom">
                   <field name="fichero" />
-                  <!-- v10 comentado (views/proyectodis_order.xml l.96-96):
-                                                                   <button type="object" name="action_ver_docu" string="Descargar Documento" icon="fa-download"  attrs="{'invisible': [('existe_fichero', '=', False )]}"/>
-                                    -->
+                  <button
+                    type="object"
+                    name="action_ver_docu"
+                    string="Descargar Documento"
+                    icon="fa-download"
+                    invisible="not existe_fichero"
+                  />
                   <field name="carpeta" readonly="1" />
                   <field name="existe_fichero" decoration-danger="not existe_fichero" />
                   <field name="nota" />
@@ -130,12 +149,22 @@
                   />
                   <field name="create_uid" string="Creado por" readonly="1" />
                   <field name="aceptada" readonly="1" />
-                  <!-- v10 comentado (views/proyectodis_order.xml l.113-116):
-                                                                    <button type="object" name="action_poner_ok_modif" string="Aceptar la modificacion"
-                                                                        attrs="{'invisible': [('aceptada', '=', True) ]}"  icon="fa-thumbs-up"  groups="ina_mc_permisos.group_inael_ot_direc"  />
-                                                                    <button type="object" name="action_poner_nook_modif" string="No aceptar modificacion"
-                                                                        attrs="{'invisible': [('aceptada', '=', False) ]}"  icon="fa-thumbs-down"  groups="ina_mc_permisos.group_inael_ot_direc"  />
-                                    -->
+                  <button
+                    type="object"
+                    name="action_poner_ok_modif"
+                    string="Aceptar la modificacion"
+                    invisible="aceptada"
+                    icon="fa-thumbs-up"
+                    groups="ina_mc_permisos.group_inael_ot_direc"
+                  />
+                  <button
+                    type="object"
+                    name="action_poner_nook_modif"
+                    string="No aceptar modificacion"
+                    invisible="not aceptada"
+                    icon="fa-thumbs-down"
+                    groups="ina_mc_permisos.group_inael_ot_direc"
+                  />
                   <field name="aceptada_causa" />
                 </list>
               </field>

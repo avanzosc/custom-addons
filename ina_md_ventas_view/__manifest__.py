@@ -13,16 +13,16 @@
     "depends": [
         "sale_stock",
         "ina_mc_product_campos",
+        # grupo de planificacion de los botones del pedido (v10)
+        "ina_mc_permisos",
     ],
     "data": [
         "security/ir.model.access.csv",
-        # Migracion v18: wizards comentados (envio de emails con PDF, v10).
-        # "wizard/ov_enviar_email_confirmacion.xml",
-        # "wizard/ov_enviar_email_seguimiento.xml",
-        # "wizard/ov_enviar_email_plazo.xml",
+        "wizard/ov_enviar_email_confirmacion.xml",
+        "wizard/ov_enviar_email_seguimiento.xml",
+        "wizard/ov_enviar_email_plazo.xml",
         "views/sale_order.xml",
-        # Migracion v18: acciones de servidor a metodos comentados.
-        # "views/sale_line_view.xml",
+        "views/sale_line_view.xml",
         "views/sale_order_incidencia.xml",
         "views/sale_product_view.xml",
     ],

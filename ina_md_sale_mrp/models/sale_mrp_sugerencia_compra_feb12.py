@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E741
 # Migracion v18: fichero v10 no cargado por el modulo, se deja comentado.
 # ruff: noqa: E501
 # # -*- coding: utf-8 -*-

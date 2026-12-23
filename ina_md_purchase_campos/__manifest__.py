@@ -8,12 +8,12 @@
     "license": "AGPL-3",
     "author": "INAEL,jag",
     "website": "https://github.com/avanzosc/custom-addons",
-    "depends": ["purchase"],
+    "depends": ["purchase_stock"],
     "data": [
+        "security/ir.model.access.csv",
         "views/md_purchase_view.xml",
-        # Migracion v18: acciones de servidor y wizard comentados.
-        # "views/purchase_line_view.xml",
-        # "wizard/wiz_acept_archivar_oc.xml",
+        "wizard/wiz_acept_archivar_oc.xml",
+        "views/purchase_line_view.xml",
     ],
     "installable": True,
 }

@@ -1,19 +1,16 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
-# ruff: noqa: E501
-# Migracion v18: solo se migran los objetos y campos nuevos (con sus computes
-# y defaults). El resto del codigo v10 queda comentado.
 import math
 from datetime import datetime, timedelta
 
-from odoo import api, fields, models
+from markupsafe import Markup
 
-# --- Codigo v10 comentado (models/proyecto_order.py l.11-14) ---
-# # para correo
-# from smtplib import SMTP
-# from email.MIMEMultipart import MIMEMultipart
-# from email.MIMEText import MIMEText
-# --- Fin codigo v10 comentado ---
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+def _campo(record, nombre):
+    """Valor de un campo que venia de modulos v10 que pueden no existir."""
+    return record[nombre] if record and nombre in record._fields else False
 
 
 class ProyectoOrder(models.Model):
@@ -21,6 +18,25 @@ class ProyectoOrder(models.Model):
     _description = "Proyecto Orden"
     _inherit = ["mail.thread"]  # Para poner historia abajo
     _order = "id desc"
+
+    @api.model
+    def _ina_crear_secuencia(self):
+        """Crea la secuencia solo si no existe.
+
+        En la BD migrada de v10 la secuencia ya existe (con un xml id con
+        espacios); no se crea otra para no repetir numeracion.
+        """
+        secuencias = self.env["ir.sequence"].with_context(active_test=False)
+        if not secuencias.search_count([("code", "=", "proyecto.order")]):
+            secuencias.sudo().create(
+                {
+                    "name": "Proyecto Code",
+                    "code": "proyecto.order",
+                    "padding": 4,
+                    "use_date_range": True,
+                    "prefix": "PY%(y)s",
+                }
+            )
 
     @api.depends("line_compras_ids.suger_id", "state")
     def _compute_suge_oc(self):
@@ -246,7 +262,7 @@ class ProyectoOrder(models.Model):
     line_datoscs_ids = fields.One2many(
         "proyecto.order.datoscs",
         "proyecto_id",
-        string="Datos CS Iberdrola",
+        string="Lineas Datos CS Iberdrola",
         copy=False,
     )
     sintra_ok = fields.Boolean("Validado SINTRA", default=False)
@@ -278,49 +294,6 @@ class ProyectoOrder(models.Model):
         ),
     ]
 
-    # --- Codigo v10 comentado (models/proyecto_order.py l.219-258) ---
-    #     #Esto lo que hace es que al marcar los Boolean se anada la fecha y cambie al estado ptecliente y al estado desarrollo
-    #     @api.onchange('plano_envi','planos_acep','pendiete_comercial')
-    #     def onchange_planos(self):
-    #         if self.pendiete_comercial:
-    #             self.state = 'ptecomercial'
-    #         else:
-    #             self.state = 'validado'
-    #
-    #         if self.plano_envi:
-    #             self.fecha_envio = datetime.now()
-    #             self.state = 'ptecliente'
-    #         else:
-    #             self.fecha_envio = False
-    #
-    #         if self.planos_acep:
-    #             self.fecha_acept = datetime.now()
-    #             self.state = 'desarrollo'
-    #         else:
-    #             self.fecha_acept = False
-    #
-    #     @api.onchange('zip_id')
-    #     def onchange_zip_id(self):
-    #         w_n = False
-    #         if self.zip_id:
-    #            w_n =self.zip_id.name +" " + self.zip_id.city +"\n"
-    #            w_n+=self.zip_id.state_id.name +"\n"
-    #            w_n+=self.zip_id.country_id.name +"\n"
-    #         self.direc = w_n
-    #
-    #     @api.multi
-    #     def write(self, vals):
-    #         res = super(ProyectoOrder, self).write(vals)
-    #         if vals.get('fecha_entrega'):
-    #            sug_obj=self.env['proyecto.sugerencia.critica.compra']
-    #            cond=[('proyecto_id','=',self.id)]
-    #            sug_ids = sug_obj.search(cond)
-    #            for r in sug_ids:
-    #                r.write({'fecha_necesaria':self.fecha_entrega})
-    #         return res
-    #
-    # --- Fin codigo v10 comentado ---
-
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -328,439 +301,285 @@ class ProyectoOrder(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("proyecto.order")
         return super().create(vals_list)
 
-    # --- Codigo v10 comentado (models/proyecto_order.py l.265-695) ---
-    #     @api.multi
-    #     def unlink(self):
-    #         if self.state not in ('draft','cancel' ) :
-    #             raise exceptions.Warning(
-    #                     _("Solo se puede borrar en estado borrador." ))
-    #
-    #         return super(ProyectoOrder, self).unlink()
-    #
-    #     @api.multi
-    #     def action_cancel(self):
-    #
-    # #       for r in self.line_compras_ids:
-    # #           if r.order_id and r.order_id.state!='cancel' :
-    # #              raise exceptions.Warning(
-    # #                 _("Tiene Orden de Compra Critica, no se puede cancelar. Cancele la Orden primero. " ) )
-    # #       for r in self.line_fabrica_ids:
-    # #           if r.order_id and r.order_id.state!='cancel' :
-    # #              raise exceptions.Warning(
-    # #                 _("Tiene Orden de Fabrica Critica, no se puede cancelar.  Cancele la Orden primero." ) )
-    # #
-    # #       for r in self.line_final_ids:
-    # #           if r.order_ven_id and r.order_ven_id.state!='cancel':
-    # #              raise exceptions.Warning(
-    # #                 _("Tiene Orden de Venta creada, no se puede cancelar.  Cancele la Orden primero." ) )
-    # #           if r.order_fab_id and r.order_fab_id.state!='cancel':
-    # #              raise exceptions.Warning(
-    # #                 _("Tiene Orden de Fabrica creada, no se puede cancelar.  Cancele la Orden primero." ) )
-    # #           if r.order_sub_id and r.order_sub_id.state!='cancel':
-    # #              raise exceptions.Warning(
-    # #                 _("Tiene Orden de Subcon creada, no se puede cancelar.  Cancele la Orden primero." ) )
-    #
-    #         self.write({'state': 'cancel'})
-    #
-    #     @api.multi
-    #     def action_validar(self):
-    #         if not self.asignado_id :
-    #            raise exceptions.Warning(
-    #                  _("Tienes que asignar una persona." ) )
-    #         self.write({'state':'validado','fecha_cambio_estado':datetime.now() })
-    #         return True
-    #
-    #     @api.multi
-    #     def action_poner_borrador(self):
-    #         self.write({'state': 'draft'})
-    #
-    #     @api.multi
-    #     def action_abrir(self):
-    #         self.write({'state':'desarrollo'})
-    #         return True
-    #
-    #     @api.multi
-    #     def action_close(self):
-    #         self.write({'state':'close'})
-    #
-    #         sug_obj=self.env['proyecto.sugerencia.critica.compra']
-    #         cond=[('proyecto_id','=',self.id)]
-    #         sug_ids = sug_obj.search(cond)
-    #         for r in sug_ids:
-    #             r.unlink()
-    #
-    #         sug_obj=self.env['proyecto.sugerencia.critica.fabrica']
-    #         cond=[('proyecto_id','=',self.id)]
-    #         sug_ids = sug_obj.search(cond)
-    #         for r in sug_ids:
-    #             r.unlink()
-    #
-    # #       for c in self.line_compras_ids:
-    # #          c.suger_id=False
-    # #       for c in self.line_fabrica_ids:
-    # #          c.suger_id=False
-    #
-    #         return True
-    #     @api.multi
-    #     def action_done(self):
-    #         self.write({'state':'done'})
-    #         return True
-    #     @api.multi
-    #     def action_fabricado(self):
-    #         self.write({'state':'fabricado'})
-    #         return True
-    #     @api.multi
-    #     def action_activo(self):
-    #
-    #         if not self.line_final_ids:
-    #            raise exceptions.Warning(
-    #               _("No tiene ningun producto final." ) )
-    #
-    #  # reviso que todos los productos sean vendibles
-    #         for p in self.line_final_ids:
-    #             if p.order_ven_id:
-    #                self.write({'state':'activo'})
-    #                return True
-    #
-    #         self.action_crear_ov()
-    #
-    #
-    # #       for r in self.line_final_ids:
-    # #           if r.product_id.tipo_comp_fab=="fabricado":
-    # #              self.action_crear_of(r)
-    # #           if r.product_id.tipo_comp_fab=="subcontratado":
-    # #              self.action_crear_subcon(r)
-    #
-    #         self.write({'state':'activo'})
-    #         return True
-    #
-    #     @api.multi
-    #     def action_crea_sug_oc(self):
-    #         sug_obj=self.env['proyecto.sugerencia.critica.compra']
-    #         sug_obj.generar_suger(self.id)
-    #         #for line in self.line_compras_ids:
-    #         #    line.suger_creada = True
-    #         return True
-    #
-    #     @api.multi
-    #     def action_crea_sug_of(self):
-    #         sug_obj=self.env['proyecto.sugerencia.critica.fabrica']
-    #         sug_obj.generar_suger(self.id)
-    #         return True
-    #
-    #     @api.multi
-    #     def action_ver_suge_oc(self):
-    #
-    #         self.ensure_one()
-    #         action = self.env.ref('ina_md_proyectos.action_proyecto_compra_critica')
-    #
-    #         return {
-    #             'name': action.name,
-    #             'help': action.help,
-    #             'type': action.type,
-    #             'view_type': action.view_type,
-    #             'view_mode': action.view_mode,
-    #             'target': action.target,
-    #             'res_model': action.res_model,
-    #             'domain': [ ('proyecto_id', '=', self.id)],
-    #         }
-    #     @api.multi
-    #     def action_ver_suge_of(self):
-    #
-    #         self.ensure_one()
-    #         action = self.env.ref('ina_md_proyectos.action_proyecto_fabric_critica')
-    #
-    #         return {
-    #             'name': action.name,
-    #             'help': action.help,
-    #             'type': action.type,
-    #             'view_type': action.view_type,
-    #             'view_mode': action.view_mode,
-    #             'target': action.target,
-    #             'res_model': action.res_model,
-    #             'domain': [ ('proyecto_id', '=', self.id)],
-    #         }
-    #     @api.multi
-    #     def action_ver_ventas(self):
-    #         self.ensure_one()
-    #         action = self.env.ref('sale.action_orders')
-    #
-    #         return {
-    #             'name': action.name,
-    #             'help': action.help,
-    #             'type': action.type,
-    #             'view_type': action.view_type,
-    #             'view_mode': action.view_mode,
-    #             'target': action.target,
-    #             'res_model': action.res_model,
-    #             'context': "{}",
-    #             'domain': [ ('proyecto_id', '=', self.id)],
-    #         }
-    #     @api.multi
-    #     def action_ver_fabrica(self):
-    #         self.ensure_one()
-    #         action = self.env.ref('mrp.act_product_mrp_production')
-    #
-    #         return {
-    #             'name': action.name,
-    #             'help': action.help,
-    #             'type': action.type,
-    #             'view_type': action.view_type,
-    #             'view_mode': action.view_mode,
-    #             'target': action.target,
-    #             'res_model': action.res_model,
-    #             'context': "{}",
-    #             'domain': [ ('proyecto_id', '=', self.id)],
-    #         }
-    #
-    # # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    # #**** CREAR OV **************************************************************************************************************************
-    #
-    #     @api.multi
-    #     def action_crear_ov(self):
-    #
-    #         SaleOrder = self.env['sale.order']
-    #         SaleOrderLine = self.env['sale.order.line']
-    #
-    #         hoy=fields.datetime.now()
-    #
-    #         w_ventas_creadas=False
-    #  # reviso si algun producto tiene linea de venta creada para NO meter mas lineas en la OV
-    #         for p in self.line_final_ids:
-    #             if p.order_ven_id :
-    #                orden_venta=p.order_ven_id
-    #                w_ventas_creadas=True
-    #
-    #  # reviso que todos los productos sean vendibles
-    #         for p in self.line_final_ids:
-    #             if p.order_ven_id:
-    #                continue
-    #             if not p.product_id.sale_ok:
-    #                raise exceptions.Warning(_( 'El producto %s No esta marcado como vendible. No se puede crear la Ord. Venta.' ) %(p.product_id.default_code) )
-    #                return True
-    #
-    #         for r  in self :
-    #             wcia = self.env.ref('base.main_company')
-    #             if not self.partner_id:
-    #                raise exceptions.Warning(_( 'Parece que no tiene Cliente, No se puede crear la Ord. Venta.' ))
-    #                continue
-    #
-    # #           walmacen=self.env['stock.warehouse'].search([], limit=1).id
-    # #           if not walmacen:
-    # #               raise exceptions.Warning(_( 'Configure correctamente el almacen.' ))
-    # #           picking_type_id = self.env['stock.picking.type'].search([
-    # #               ('code', '=', 'outgoing'), ('warehouse_id', '=', walmacen)
-    # #           ], limit=1)
-    # #           if not picking_type_id:
-    # #               picking_type_id = SaleOrder.sudo()._default_picking_type()
-    #
-    #             if not w_ventas_creadas:
-    #                val = {
-    #                'name': self.env['ir.sequence'].sudo().next_by_code('sale.order'),
-    #                'origin': r.name,
-    #                'partner_id': r.partner_id.id,
-    # #              'picking_type_id': picking_type_id.id,
-    #                'date_order': hoy,
-    #                'requested_date':r.fecha_entrega,
-    #                'company_id': wcia.id,
-    #                'fiscal_position_id': r.partner_id.property_account_position_id.id,
-    #                'payment_term_id': r.partner_id.property_supplier_payment_term_id.id,
-    #                'proyecto_id': r.id,
-    #                'client_order_ref':r.pedido_cliente,
-    #                }
-    #
-    #             orden_venta = SaleOrder.create( val )
-    #             orden_venta.warehouse_id = orden_venta.type_id.warehouse_id  # pongo el almacen
-    #
-    #             for p in self.line_final_ids:
-    #                if p.order_ven_id:
-    #                   continue
-    #                taxes = p.product_id.taxes_id
-    #                # fetch taxes by company
-    #                company_taxes = [tax_rec.id for tax_rec in taxes if tax_rec.company_id.id == wcia.id]
-    #                val = {
-    #                 'order_id': orden_venta.id,
-    #                 'product_uom_qty': p.cantidad,
-    #                 'product_id': p.product_id and p.product_id.id or False,
-    #                 'product_uom': p.product_id and p.product_id.uom_po_id.id ,
-    #                 'price_unit': p.precio or 1,
-    #                 'company_id': wcia.id,
-    #                 'tax_id': [(6, 0, company_taxes)],
-    #                }
-    #
-    #                SaleOrderLine.create(val)
-    #                p.write( {'order_ven_id':orden_venta.id} )
-    #
-    # #              val={
-    # #                 'proyecto_id':r.id,
-    # #                 'order_id':orden_venta.id,
-    # #              }
-    # #           self.env['proyecto.order.ov'].create(val)
-    #
-    # # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    # #**** CREAR OF **************************************************************************************************************************
-    #
-    #     @api.multi
-    #     def action_crear_of(self, linea):
-    #
-    #         PurchaseOrderFab = self.env['mrp.production']
-    #         hoy=fields.datetime.now()
-    #         for r in self:
-    #           for p in linea:
-    #             wcia_id = self.env.ref('base.main_company')
-    # #Creo la OF
-    #             wubicacion_consumo=0
-    #             if p.product_id.categ_id.location_consumo_id:
-    #                wubicacion_consumo=p.product_id.categ_id.location_consumo_id.id
-    #             elif p.product_id.product_type.location_consumo_id:
-    #                wubicacion_consumo=p.product_id.product_type.location_consumo_id.id
-    #
-    #             wubicacion_destino=0
-    #             if p.product_id.categ_id.location_pte_id:
-    #                wubicacion_destino=p.product_id.categ_id.location_pte_id.id
-    #             elif p.product_id.product_type.location_pte_id:
-    #                wubicacion_destino=p.product_id.product_type.location_pte_id.id
-    #
-    #             walmacen=self.env['stock.warehouse'].search([], limit=1).id
-    #             if not walmacen:
-    #                 raise exceptions.Warning(_( 'Configure correctamente el almacen.' ))
-    #
-    #             picking_type_id = self.env['stock.picking.type'].search([
-    #                 ('code', '=', 'mrp_operation'), ('warehouse_id', '=', walmacen)
-    #             ], limit=1)
-    #             if not picking_type_id:
-    #                 picking_type_id = PurchaseOrderFab.sudo()._get_default_picking_type()
-    #
-    #             val = {
-    #                 'name': self.env['ir.sequence'].sudo().next_by_code('mrp.production'),
-    #                 'origin': self.name,
-    #                 'picking_type_id': picking_type_id.id,
-    #                 'product_id': p.product_id and p.product_id.id or False,
-    #                 'product_uom_id': p.product_id.uom_id.id,
-    #                 'product_qty': p.cantidad,
-    #                 'bom_id': p.product_id.bom_ids.id,
-    #                 'location_src_id': wubicacion_consumo,
-    #                 'location_dest_id': wubicacion_destino,
-    #                 'date_planned_start': hoy,
-    #                 'revision_producto': p.product_id.bom_ids.revision,
-    #                 'proyecto_id': r.id,
-    #                 }
-    #
-    #             orden_fabrica = PurchaseOrderFab.create(val)
-    #             p.write( {'order_fab_id':orden_fabrica.id} )
-    #
-    # #           val={
-    # #              'proyecto_id':r.id,
-    # #              'order_id':orden_fabrica.id,
-    # #           }
-    # #           self.env['proyecto.order.of'].create(val)
-    #
-    # # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    # #**** CREAR SUBCON ***********************************************************************************************************************
-    #
-    #     @api.multi
-    #     def action_crear_subcon(self, linea):
-    #         hoy=fields.datetime.now()
-    #         for r in self:
-    #           for p in linea:
-    #             wcia_id = self.env.ref('base.main_company')
-    #             sub_obj = self.env['order.subcontrata']
-    # # -----------------------------------------------------
-    #             val = {
-    #                   'state':'draft',
-    #                   'product_id': p.product_id.id,
-    #                   'cantidad': p.cantidad if p.cantidad>0 else 1,
-    #                   'location_id': p.product_id.product_tmpl_id.ubicacion_salida_id.id if p.product_id.product_tmpl_id.ubicacion_salida_id else False,
-    #                   'location_entrada_id': p.product_id.product_tmpl_id.ubicacion_entrada_sub_id.id if p.product_id.product_tmpl_id.ubicacion_entrada_sub_id else False,
-    #                   'date': hoy,
-    #                   'origen': self.name,
-    #                   'proyecto_id': r.id,
-    #             }
-    #             sub_id=sub_obj.create( val )
-    #             sub_id.action_crear_linea()
-    #             p.write( {'order_sub_id':sub_id.id } )
-    #
-    # #           val={
-    # #              'proyecto_id':r.id,
-    # #              'order_id':sub_id.id,
-    # #           }
-    # #           self.env['proyecto.order.os'].create(val)
-    #
-    #
-    #     @api.multi
-    #     def icon_email(self):
-    #
-    #         if not self.estudio_cober:
-    #            raise exceptions.Warning(
-    #                  _("No esta marcado el estudio de cobertura." ) )
-    #
-    #         enviar_a =""
-    #
-    #         EnviarCorreo=SMTP(host="smtp.office365.com",port=587 )
-    #         EnviarCorreo.starttls()
-    #         EnviarCorreo.login("informes@inael.com","********" )
-    #
-    #         msg = MIMEMultipart()
-    #
-    #         asunto = u" Estudio de cobertura proyecto " +  self.name.strip()
-    #         msg["Subject"] = asunto
-    #
-    #
-    #         msg["From"] = "informes@inael.com"
-    #
-    # #       enviar_a ="jgutierrez@inael.com"+","      # comentar esto para que se envie bien
-    #         enviar_a ="sguzman@inael.com,ivalbuena@inael.com,toboso@inael.com,dmonteagudo@inael.com,"+","
-    #
-    #         msg["To"] = enviar_a
-    #
-    #         mensaje = ""
-    #         w_cp=""
-    #         w_cp=u"Estudio de cobertura"   #  si ponemos "Mejora de diseño".decode('utf8')  --> tambien funciona
-    #
-    #         w_m = "<h4>"+ w_cp + "</h4>"
-    #         mensaje += w_m
-    #
-    #         w_usuario=(self.env.user.name).strip()
-    #
-    #         mensaje += "Enviado por "+ w_usuario  + "<br>"
-    #
-    #         mensaje +="<br>"+"<br>"+"<br>"
-    #
-    #
-    #         body = MIMEText(mensaje, 'html', _charset='utf-8' )
-    #         msg.attach(body)
-    #
-    #         EnviarCorreo.sendmail(msg["From"], msg["To"].split(",") , msg.as_string())
-    #
-    #         EnviarCorreo.quit()
-    #         EnviarCorreo.close()
-    #
-    #         val={
-    #             'mail_estudio_cober':True,
-    #             }
-    #         self.write( val)
-    #
-    #         t_lineas=[]
-    #         cuerpo="Solicitado estudio cobertura "
-    #         mensaje={
-    #                 'body':cuerpo,
-    #                 'message_type':'comment',
-    #                 'model':'proyecto.order',
-    #                 'record_name':self.name,
-    #                 }
-    #         t_lineas +=[( 0, 0, mensaje )]
-    #         self.write({ 'message_ids':t_lineas } )
-    #
-    #
-    #         return True
-    #
-    #
-    #
-    #
-    # #  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    #
-    #
-    # --- Fin codigo v10 comentado ---
+    # Esto lo que hace es que al marcar los Boolean se anada la fecha y cambie
+    # al estado ptecliente y al estado desarrollo
+    @api.onchange("plano_envi", "planos_acep", "pendiete_comercial")
+    def onchange_planos(self):
+        if self.pendiete_comercial:
+            self.state = "ptecomercial"
+        else:
+            self.state = "validado"
+        if self.plano_envi:
+            self.fecha_envio = fields.Datetime.now()
+            self.state = "ptecliente"
+        else:
+            self.fecha_envio = False
+        if self.planos_acep:
+            self.fecha_acept = fields.Datetime.now()
+            self.state = "desarrollo"
+        else:
+            self.fecha_acept = False
+
+    # v10: onchange_zip_id rellenaba la direccion desde zip_id
+    # (res.better.zip), campo que no se migra (ver zip_id arriba).
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("fecha_entrega"):
+            for proyecto in self:
+                self.env["proyecto.sugerencia.critica.compra"].search(
+                    [("proyecto_id", "=", proyecto.id)]
+                ).write({"fecha_necesaria": proyecto.fecha_entrega})
+        return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_borrador(self):
+        if self.filtered(lambda p: p.state not in ("draft", "cancel")):
+            raise UserError(_("Solo se puede borrar en estado borrador."))
+
+    def action_cancel(self):
+        self.write({"state": "cancel"})
+
+    def action_validar(self):
+        for proyecto in self:
+            if not proyecto.asignado_id:
+                raise UserError(_("Tienes que asignar una persona."))
+        # v10 escribia tambien 'fecha_cambio_estado', que no es un campo (v10
+        # lo ignoraba con un aviso; v18 da error).
+        self.write({"state": "validado"})
+        return True
+
+    def action_poner_borrador(self):
+        self.write({"state": "draft"})
+
+    def action_abrir(self):
+        self.write({"state": "desarrollo"})
+        return True
+
+    def action_close(self):
+        self.write({"state": "close"})
+        for modelo in (
+            "proyecto.sugerencia.critica.compra",
+            "proyecto.sugerencia.critica.fabrica",
+        ):
+            self.env[modelo].search([("proyecto_id", "in", self.ids)]).unlink()
+        return True
+
+    def action_done(self):
+        self.write({"state": "done"})
+        return True
+
+    def action_fabricado(self):
+        self.write({"state": "fabricado"})
+        return True
+
+    def action_activo(self):
+        for proyecto in self:
+            if not proyecto.line_final_ids:
+                raise UserError(_("No tiene ningun producto final."))
+            if not proyecto.line_final_ids.filtered("order_ven_id"):
+                proyecto.action_crear_ov()
+        self.write({"state": "activo"})
+        return True
+
+    def action_crea_sug_oc(self):
+        self.env["proyecto.sugerencia.critica.compra"].generar_suger(self.id)
+        return True
+
+    def action_crea_sug_of(self):
+        self.env["proyecto.sugerencia.critica.fabrica"].generar_suger(self.id)
+        return True
+
+    def _accion_filtrada(self, xml_id, context=None):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(xml_id)
+        action["domain"] = [("proyecto_id", "=", self.id)]
+        if context is not None:
+            action["context"] = context
+        return action
+
+    def action_ver_suge_oc(self):
+        return self._accion_filtrada("ina_md_proyectos.action_proyecto_compra_critica")
+
+    def action_ver_suge_of(self):
+        return self._accion_filtrada("ina_md_proyectos.action_proyecto_fabric_critica")
+
+    def action_ver_ventas(self):
+        return self._accion_filtrada("sale.action_orders", context={})
+
+    def action_ver_fabrica(self):
+        return self._accion_filtrada("mrp.mrp_production_action", context={})
+
+    # **** CREAR OV ****
+    def action_crear_ov(self):
+        sale_line_obj = self.env["sale.order.line"]
+        wcia = self.env.ref("base.main_company")
+        for r in self:
+            partner = r.partner_id
+            lineas = r.line_final_ids.filtered(lambda p: not p.order_ven_id)
+            for p in lineas:
+                if not p.product_id.sale_ok:
+                    raise UserError(
+                        _(
+                            "El producto %s No esta marcado como vendible. No se "
+                            "puede crear la Ord. Venta.",
+                            p.product_id.default_code,
+                        )
+                    )
+            if not r.partner_id:
+                raise UserError(
+                    _("Parece que no tiene Cliente, No se puede crear la Ord. Venta.")
+                )
+            # Si algun producto ya tiene OV, las lineas nuevas van a esa OV
+            orden_venta = r.line_final_ids.filtered("order_ven_id")[-1:].order_ven_id
+            if not orden_venta:
+                orden_venta = self.env["sale.order"].create(
+                    {
+                        "origin": r.name,
+                        "partner_id": r.partner_id.id,
+                        "date_order": fields.Datetime.now(),
+                        # v10: requested_date -> v18: commitment_date
+                        "commitment_date": r.fecha_entrega,
+                        "company_id": wcia.id,
+                        "fiscal_position_id": partner.property_account_position_id.id,
+                        # v10 usaba el plazo de pago de proveedor del cliente
+                        "payment_term_id": partner.property_supplier_payment_term_id.id,
+                        "proyecto_id": r.id,
+                        "client_order_ref": r.pedido_cliente,
+                    }
+                )
+            for p in lineas:
+                company_taxes = p.product_id.taxes_id.filtered(
+                    lambda t: t.company_id.id == wcia.id
+                )
+                sale_line_obj.create(
+                    {
+                        "order_id": orden_venta.id,
+                        "product_uom_qty": p.cantidad,
+                        "product_id": p.product_id.id,
+                        "product_uom": p.product_id.uom_po_id.id,
+                        "price_unit": p.precio or 1,
+                        "tax_id": [(6, 0, company_taxes.ids)],
+                    }
+                )
+                p.write({"order_ven_id": orden_venta.id})
+
+    # **** CREAR OF ****
+    def action_crear_of(self, linea):
+        production_obj = self.env["mrp.production"]
+        for r in self:
+            for p in linea:
+                product = p.product_id
+                walmacen = self.env["stock.warehouse"].search([], limit=1).id
+                if not walmacen:
+                    raise UserError(_("Configure correctamente el almacen."))
+                picking_type = self.env["stock.picking.type"].search(
+                    [("code", "=", "mrp_operation"), ("warehouse_id", "=", walmacen)],
+                    limit=1,
+                )
+                bom = product.bom_ids[:1]
+                val = {
+                    "origin": r.name,
+                    "product_id": product.id,
+                    "product_uom_id": product.uom_id.id,
+                    "product_qty": p.cantidad,
+                    "bom_id": bom.id,
+                    # v10: date_planned_start -> v18: date_start
+                    "date_start": fields.Datetime.now(),
+                    "proyecto_id": r.id,
+                }
+                if picking_type:
+                    val["picking_type_id"] = picking_type.id
+                # v10: ubicaciones de la categoria / tipo de producto
+                for campo, destino in (
+                    ("location_consumo_id", "location_src_id"),
+                    ("location_pte_id", "location_dest_id"),
+                ):
+                    ubicacion = _campo(product.categ_id, campo) or _campo(
+                        _campo(product, "product_type"), campo
+                    )
+                    if ubicacion:
+                        val[destino] = ubicacion.id
+                if "revision_producto" in production_obj._fields:
+                    val["revision_producto"] = _campo(bom, "revision")
+                orden_fabrica = production_obj.create(val)
+                p.write({"order_fab_id": orden_fabrica.id})
+
+    # **** CREAR SUBCON ****
+    def action_crear_subcon(self, linea):
+        for r in self:
+            for p in linea:
+                tmpl = p.product_id.product_tmpl_id
+                sub_id = self.env["order.subcontrata"].create(
+                    {
+                        "state": "draft",
+                        "product_id": p.product_id.id,
+                        "cantidad": p.cantidad if p.cantidad > 0 else 1,
+                        "location_id": tmpl.ubicacion_salida_id.id,
+                        "location_entrada_id": tmpl.ubicacion_entrada_sub_id.id,
+                        "date": fields.Datetime.now(),
+                        "origen": r.name,
+                        "proyecto_id": r.id,
+                    }
+                )
+                sub_id.action_crear_linea()
+                p.write({"order_sub_id": sub_id.id})
+
+    def _marcar_producto_fabricado(self, product):
+        """v10: al terminar la OF / subcontratacion de un producto final se
+        marca como fabricado; si lo estan todos, el proyecto pasa a fabricado."""
+        for proyecto in self:
+            proyecto.line_final_ids.filtered(
+                lambda r: r.product_id == product
+            ).fabricado = True
+            if all(proyecto.line_final_ids.mapped("fabricado")):
+                proyecto.action_fabricado()
+
+    def _ina_enviar_email(self, asunto, cuerpo_html, enviar_a):
+        """Envia un email con el correo de Odoo.
+
+        Migracion v18: v10 lo enviaba con smtplib contra office365 con usuario
+        y contrasena en el codigo. Ahora se usa el servidor de correo saliente
+        configurado en Odoo y el correo queda registrado en el registro.
+        """
+        self.ensure_one()
+        destino = ",".join(e.strip() for e in (enviar_a or "").split(",") if e.strip())
+        if not destino:
+            return False
+        mail = (
+            self.env["mail.mail"]
+            .sudo()
+            .create(
+                {
+                    "subject": asunto,
+                    "body_html": cuerpo_html,
+                    "email_from": "informes@inael.com",
+                    "email_to": destino,
+                    "model": self._name,
+                    "res_id": self.id,
+                    "auto_delete": False,
+                }
+            )
+        )
+        mail.send()
+        return mail
+
+    def icon_email(self):
+        self.ensure_one()
+        if not self.estudio_cober:
+            raise UserError(_("No esta marcado el estudio de cobertura."))
+        cuerpo = Markup(
+            "<h4>Estudio de cobertura</h4>Enviado por {}<br/><br/><br/><br/>"
+        ).format((self.env.user.name or "").strip())
+        self._ina_enviar_email(
+            "Estudio de cobertura proyecto " + self.name.strip(),
+            cuerpo,
+            "sguzman@inael.com,ivalbuena@inael.com,toboso@inael.com,"
+            "dmonteagudo@inael.com",
+        )
+        self.write({"mail_estudio_cober": True})
+        self.message_post(body=_("Solicitado estudio cobertura "))
+        return True
 
 
 class ProyectoOrderCompras(models.Model):
@@ -799,18 +618,15 @@ class ProyectoOrderCompras(models.Model):
     )
     fecha_acti = fields.Datetime("Fecha activacion")
 
-    # --- Codigo v10 comentado (models/proyecto_order.py l.718-727) ---
-    #     @api.multi
-    #     def unlink(self):
-    #         for compra in self:
-    #             if compra.order_id and compra.order_id.state!='cancel' :
-    #                 raise exceptions.Warning(
-    #                     _("No puedes borrar esta linea porque tiene Ord. Compra ." ))
-    #             compra.suger_id.unlink()  # borro sugerencia
-    #
-    #         return super(ProyectoOrderCompras, self).unlink()
-    #
-    # --- Fin codigo v10 comentado ---
+    def unlink(self):
+        for compra in self:
+            if compra.order_id and compra.order_id.state != "cancel":
+                raise UserError(
+                    _("No puedes borrar esta linea porque tiene Ord. Compra .")
+                )
+            compra.suger_id.unlink()  # borro sugerencia
+
+        return super().unlink()
 
 
 class ProyectoOrderFabrica(models.Model):
@@ -843,17 +659,15 @@ class ProyectoOrderFabrica(models.Model):
         "Sugerencia creada", default=False, compute="_compute_suge_creada"
     )
 
-    # --- Codigo v10 comentado (models/proyecto_order.py l.750-758) ---
-    #     @api.multi
-    #     def unlink(self):
-    #         for fab in self:
-    #             if fab.order_id and fab.order_id.state!='cancel' :
-    #                 raise exceptions.Warning(
-    #                     _("No puedes borrar esta linea porque tiene Ord. Fabricacion ." ))
-    #             fab.suger_id.unlink()  # borro sugerencia
-    #
-    #         return super(ProyectoOrderFabrica, self).unlink()
-    # --- Fin codigo v10 comentado ---
+    def unlink(self):
+        for fab in self:
+            if fab.order_id and fab.order_id.state != "cancel":
+                raise UserError(
+                    _("No puedes borrar esta linea porque tiene Ord. Fabricacion .")
+                )
+            fab.suger_id.unlink()  # borro sugerencia
+
+        return super().unlink()
 
 
 class ProyectoOrderOv(models.Model):

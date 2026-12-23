@@ -13,18 +13,17 @@
         "purchase",
         "stock",
         "ina_mc_product_campos",
+        "ina_mc_permisos",
+        # v10: los listados usan supplier_payment_mode_id del partner.
+        "account_payment_partner",
     ],
     "data": [
         "security/ir.model.access.csv",
-        # La secuencia solo la usaba create() (comentado). En la BD migrada ya
-        # existe el ir.sequence 'order.subcontrata'; no se vuelve a cargar.
-        # "data/code_sequence.xml",
-        # Migracion v18: wizards comentados (siguen en el modulo con su
-        # codigo v10, sin cargar).
-        # "wizard/wiz_recep_subcontra.xml",
-        # "wizard/wiz_listar_osub.xml",
-        # "wizard/wiz_listar_osub_agru.xml",
-        # "wizard/wiz_ruta_nota.xml",
+        "data/code_sequence.xml",
+        "wizard/wiz_recep_subcontra.xml",
+        "wizard/wiz_listar_osub.xml",
+        "wizard/wiz_listar_osub_agru.xml",
+        "wizard/wiz_ruta_nota.xml",
         "views/product_subcontrata_tarifa_view.xml",
         "views/product_view.xml",
         "views/stock_location_view.xml",

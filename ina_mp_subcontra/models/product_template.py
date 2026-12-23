@@ -32,60 +32,42 @@ class ProductTemplate(models.Model):
         ],
     )
 
-
-# --- Codigo v10 comentado (models/product_template.py l.39-55) ---
-#           )
-#
-#     @api.multi
-#     def action_view_subcon(self):
-#         self.ensure_one()
-#         action = self.env.ref('ina_mp_subcontra.action_subcontrata_product_tree')
-#         product_ids = self.with_context(active_test=False).product_variant_ids.ids
-#
-#         return {
-#             'name': action.name,
-#             'help': action.help,
-#             'type': action.type,
-#             'view_type': action.view_type,
-#             'view_mode': action.view_mode,
-#             'target': action.target,
-#             'context': "{'default_product_id': " + str(product_ids[0]) + "}",
-#             'res_model': action.res_model,
-# --- Fin codigo v10 comentado ---
+    def action_view_subcon(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "ina_mp_subcontra.action_subcontrata_product_tree"
+        )
+        product_ids = self.with_context(active_test=False).product_variant_ids.ids
+        action["context"] = (
+            {"default_product_id": product_ids[0]} if product_ids else {}
+        )
+        action["domain"] = [("product_id.product_tmpl_id", "=", self.id)]
+        return action
 
 
-# Migracion v18: la clase ProductProduct solo tenia un metodo (accion), se
-# deja comentada entera.
-# --- Codigo v10 comentado (models/product_template.py l.57-84) ---
-#         }
-#
-# class ProductProduct(models.Model):
-#     _inherit = 'product.product'
-#
-#     @api.multi
-#     def action_view_compras(self):
-#         self.ensure_one()
-#         action = self.env.ref('purchase.action_purchase_line_product_tree')
-#         product_ids = self.with_context(active_test=False).product_tmpl_id.id
-#
-#         return {
-#             'name': action.name,
-#             'help': action.help,
-#             'type': action.type,
-#             'view_type': action.view_type,
-#             'view_mode': action.view_mode,
-#             'target': action.target,
-#             'context': "{'default_product_id': " + str(self.id) + "}",
-#             'res_model': action.res_model,
-#             'domain': [ ('product_id.product_tmpl_id', '=', self.product_tmpl_id.id)],
-#         }
-#
-#
-#
-# #   @api.model
-# #   def create(self, vals):
-# #       if vals.get('tipo_comp_fab') == "subcontratado" and vals.get('dpto_sub') not in ("compras","fabrica"):
-# --- Fin codigo v10 comentado ---
+class ProductProduct(models.Model):
+    _inherit = "product.product"
+
+    def action_view_compras(self):
+        self.ensure_one()
+        # v10: purchase.action_purchase_line_product_tree
+        # v18: purchase.action_purchase_history (lineas de compra)
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "purchase.action_purchase_history"
+        )
+        action["context"] = {"default_product_id": self.id}
+        action["domain"] = [
+            ("product_id.product_tmpl_id", "=", self.product_tmpl_id.id)
+        ]
+        return action
+
+    # v10 (ya comentado en v10):
+    #   @api.model
+    #   def create(self, vals):
+    #       if vals.get('tipo_comp_fab') == "subcontratado" and vals.get('dpto_sub') not in ("compras","fabrica"):
+    #          raise exceptions.Warning(
+    #                _("Tienes que marcar un Dpto. responsable de subcontratacion." ))
+    #       return super(ProductTemplate, self).create(vals)
 
 
 class ProductSubcontrataRuta(models.Model):

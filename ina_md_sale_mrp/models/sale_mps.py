@@ -1,23 +1,11 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-# Lineas largas en el codigo v10 comentado:
+# ruff: noqa: E501, E741
+# Lineas largas del codigo v10 (SQL):
 # ruff: noqa: E501
-# Migracion v18: solo se migran objetos y campos nuevos (con sus
-# computes). El resto del codigo v10 queda comentado ('# ').
-from datetime import datetime  # noqa: F401
+from datetime import datetime, timedelta  # noqa: F401
 
-from odoo import api, fields, models  # noqa: F401
-
-# --- Imports v10 comentados ---
-# -*- coding: utf-8 -*-
-##############################################################################
-# For copyright and license notices, see __openerp__.py file in root directory
-##############################################################################
-# from odoo import api, exceptions, fields, models, _
-# from datetime import datetime
-# from datetime import timedelta
-
-
-# import openerp.addons.decimal_precision as dp
+from odoo import _, api, fields, models  # noqa: F401
+from odoo.exceptions import UserError, ValidationError  # noqa: F401
 
 
 class SaleMps(models.Model):
@@ -43,44 +31,6 @@ class SaleMps(models.Model):
                 except ValueError:
                     fecha = False
             r.fecha_mps = fecha
-
-    #     @api.depends('cantidad','cantidad_ventas','netea_mps')
-    #     @api.one
-    #     def _compute_cantidad_mps(self):
-    #         if self.netea_mps:
-    #            self.cantidad_mps = self.cantidad - self.cantidad_ventas
-    #         else:
-    #            self.cantidad_mps = self.cantidad
-
-    #         if self.cantidad_mps<0:
-    #            self.cantidad_mps=0
-
-    #     @api.depends('ano','semana')
-    #     @api.one
-    #     def _compute_fecha(self):
-    #          if self.ano and self.semana:
-    #             d=str(self.ano)+"-W"+str(self.semana)
-    #             self.fecha_mps=datetime.strptime(d + '-1', "%Y-W%W-%w")  #  saco el dia que es lunes de la semana y año en cuestion.
-
-    # f_lun=datetime.strptime( self.fecha_mps,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
-    # f_dom= datetime.strptime(d + '-0', "%Y-W%W-%w")
-    ##   f_dom=datetime.strptime( w_domingo,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
-
-    ##print "********** 0 ******** %s %s ********" %(f_lun,f_dom)
-
-    # w_m1=f_lun.month
-    # w_m2=f_dom.month
-    # if w_m2!=w_m1:
-    # waa=f_dom.year
-    # wmm=f_dom.month
-    # d=str(waa)+"-"+str(wmm)+"-01"
-    # self.fecha_mps=datetime.strptime(d , "%Y-%m-%d")
-
-    #     @api.multi
-    #     @api.onchange('product_id')
-    #     def onchange_netea_mps(self):
-    #         for r in self:
-    #            r.netea_mps=self.product_id.get_netea_mps()
 
     product_id = fields.Many2one("product.product", "Producto", required=True)
     ano = fields.Integer(string="Año", required=True)
@@ -157,150 +107,191 @@ class SaleMps(models.Model):
         "sale.mps.lineas", "mps_id", string="mps descontadas ventas"
     )
 
+    # w_m1=f_lun.month
+    # w_m2=f_dom.month
+    # if w_m2!=w_m1:
+    # waa=f_dom.year
+    # wmm=f_dom.month
+    # d=str(waa)+"-"+str(wmm)+"-01"
+    # self.fecha_mps=datetime.strptime(d , "%Y-%m-%d")
+    @api.onchange("product_id")
+    def onchange_netea_mps(self):
+        for r in self:
+            # v10: get_netea_mps() venia de otro modulo v10 (no migrado)
+            if hasattr(r.product_id, "get_netea_mps"):
+                r.netea_mps = r.product_id.get_netea_mps()
 
-#     @api.one
-#     @api.constrains('ano')
-#     def _verifica_ano(self):
-#          if self.ano<2017 or self.ano>2100:
-#                 raise exceptions.ValidationError(
-#                     _("El año introducido es incorrecto."))
-#     @api.one
-#     @api.constrains('semana')
-#     def _verifica_sem(self):
-#             if self.semana<1 or self.semana>52:
-#                 raise exceptions.ValidationError(
-#                     _("Semana incorrecta."))
-#     @api.one
-#     @api.constrains('cantidad')
-#     def _verifica_cantidad(self):
-#             if self.cantidad<0:
-#                 raise exceptions.ValidationError(
-#                     _("La cantidad debe ser >= 0."))
+    @api.constrains("ano")
+    def _verifica_ano(self):
+        for r in self:
+            if r.ano < 2017 or r.ano > 2100:
+                raise ValidationError(_("El año introducido es incorrecto."))
 
-#     @api.multi
-#     def actualizar_mps(self):
-#        temporal_obj=self.env['sale.mps.temp']
-#        datos_obj = self.env['mrp.datos']
+    @api.constrains("semana")
+    def _verifica_sem(self):
+        for r in self:
+            if r.semana < 1 or r.semana > 52:
+                raise ValidationError(_("Semana incorrecta."))
 
-#        estados=[ 'done','cancel' ]
-#        w_ventas=self.env.ref('stock.stock_location_customers').id # location_dest_id  9
+    @api.constrains("cantidad")
+    def _verifica_cantidad(self):
+        for r in self:
+            if r.cantidad < 0:
+                raise ValidationError(_("La cantidad debe ser >= 0."))
 
-#        hoy=fields.datetime.now()
-#        wano=hoy.strftime("%Y")
-#        wsemana=hoy.isocalendar()[1]
-#        d=str(wano)+"-W"+str(wsemana)
-#        wlunes=datetime.strptime(d + '-1', "%Y-W%W-%w")
+    def actualizar_mps(self):
+        temporal_obj = self.env["sale.mps.temp"]
 
-#        self._cr.execute("DELETE FROM sale_mps_temp " )
-#        self._cr.execute("DELETE FROM sale_mps where state='cancelado'" )
-#        self._cr.execute("DELETE FROM sale_mps where repetir=%s and ano<%s " %(False,wano) )
-#        self._cr.execute("DELETE FROM sale_mps where repetir=%s and ano=%s and semana<%s " %(False,wano,wsemana) )
+        estados = ["done", "cancel"]
+        w_ventas = self.env.ref(
+            "stock.stock_location_customers"
+        ).id  # location_dest_id  9
 
-#        sql="select product_id,ano,semana,fecha_mps,category,COALESCE(cantidad,0) cantidad, repetir, netea_mps, state \
-#            from sale_mps \
-#            order by product_id,ano,semana"
-#        self.env.cr.execute(sql)
-#        res= self.env.cr.dictfetchall()
+        hoy = datetime.now()
+        wano = hoy.strftime("%Y")
+        wsemana = hoy.isocalendar()[1]
+        d = str(wano) + "-W" + str(wsemana)
+        wlunes = datetime.strptime(d + "-1", "%Y-W%W-%w")
 
-#        swproduct=""
-#        swf=fields.datetime.now()
+        self.env.flush_all()
+        self._cr.execute("DELETE FROM sale_mps_temp ")
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute("DELETE FROM sale_mps where state='cancelado'")
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute(
+            "DELETE FROM sale_mps where repetir=%s and ano<%s ", (False, wano)
+        )
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self._cr.execute(
+            "DELETE FROM sale_mps where repetir=%s and ano=%s and semana<%s ",
+            (False, wano, wsemana),
+        )
+        self.env.invalidate_all()
 
-#        for r in res:
-#            wproduct=r['product_id']
-#            wfecha_mps=r['fecha_mps']
-#            wf =datetime.strptime( wfecha_mps,"%Y-%m-%d %H:%M:%S" )  # Traduzco fecha a formato datetime
+        sql = (
+            "select product_id,ano,semana,fecha_mps,category,COALESCE(cantidad,0) cantidad, repetir, netea_mps, state \
+           from sale_mps \
+           order by product_id,ano,semana"
+        )
+        self.env.flush_all()
+        self.env.cr.execute(sql)
+        self.env.invalidate_all()
+        res = self.env.cr.dictfetchall()
 
-#            if wproduct!=swproduct:
-#               wfecha_new=wlunes
-#               swf=wf
-#               if wf>wfecha_new:
-#                  wfecha_new=wf
+        swproduct = ""
+        swf = datetime.now()
 
-#   swf=datetime.strptime(swfecha_mps,"%Y-%m-%d %H:%M:%S" )
+        for r in res:
+            wproduct = r["product_id"]
+            wfecha_mps = r["fecha_mps"]
+            # psycopg2 ya devuelve datetime en v18
+            wf = (
+                wfecha_mps
+                if isinstance(wfecha_mps, datetime)
+                else datetime.strptime(wfecha_mps, "%Y-%m-%d %H:%M:%S")
+            )
 
-#            wdias=wf - swf
-#            wfecha_new=wfecha_new + wdias
-#            wano_new=int( wfecha_new.strftime("%Y") )
-#          wsem_new=int( wfecha_new.strftime("%W") ) + 1
-#            wsem_new=wfecha_new.isocalendar()[1]
+            if wproduct != swproduct:
+                wfecha_new = wlunes
+                swf = wf
+                if wf > wfecha_new:
+                    wfecha_new = wf
 
-#            w_cant=float(r['cantidad'])
-#            w_netear=r['netea_mps']
+            #   swf=datetime.strptime(swfecha_mps,"%Y-%m-%d %H:%M:%S" )
 
-#            swproduct=r['product_id']
-#            swf=wf
+            wdias = wf - swf
+            wfecha_new = wfecha_new + wdias
+            wano_new = int(wfecha_new.strftime("%Y"))
+            #          wsem_new=int( wfecha_new.strftime("%W") ) + 1
+            wsem_new = wfecha_new.isocalendar()[1]
 
-#            sql_1="select coalesce(sum(product_uom_qty), 0) suma1   \
-#               from stock_move   \
-#               where location_id=%s   \
-#               and state not in %s   \
-#               and product_id=%s \
-#               and extract(year from date_expected)='%s' and extract(week from date_expected)='%s' \
-#               " %(w_ventas, tuple(estados), wproduct, wano_new, wsem_new )
-#            self.env.cr.execute(sql_1)
-#            res1= self.env.cr.dictfetchall()
-#            w_ven = 0
-#            for s in res1:
-#                w_ven =float(s['suma1'])
+            w_cant = float(r["cantidad"])
 
-#          cond= [('product_id','=',r['product_id']),('ano','=',r['ano'] ),('semana','=', wsem_new  )]
-#          datos_ids = datos_obj.search( cond, limit=1 )
-#          if datos_ids:
-#             w_cne =datos_ids.mps - datos_ids.ventas_ptes
-#             if w_cne<0:
-#                w_cne=0
-#          else:
-#             w_cne=w_cant
+            swproduct = r["product_id"]
+            swf = wf
 
-#            vals = {
-#                'product_id':r['product_id'] ,
-#                'ano' :wano_new ,
-#                'semana':wsem_new ,
-#                'category':r['category' ],
-#                'repetir':r['repetir' ],
-#                'state':r['state' ],
-#                'cantidad':w_cant,
-#                'cantidad_ventas':w_ven,
-#                'netea_mps':r['netea_mps' ], # Generar Avisos
-# NO Lo hago, se hace en el script  19-1-2021
-#       explo=self.env['sale.mrp.aviso.ventas']
-#       explo.generar_sale_mrp_aviso()
+            sql_1 = "select coalesce(sum(product_uom_qty), 0) suma1   \
+              from stock_move   \
+              where location_id=%s   \
+              and state not in %s   \
+              and product_id=%s \
+              and extract(year from date)=%s and extract(week from date)=%s \
+              "
+            self.env.flush_all()
+            self.env.cr.execute(
+                sql_1, (w_ventas, tuple(estados), wproduct, wano_new, wsem_new)
+            )
+            self.env.invalidate_all()
+            res1 = self.env.cr.dictfetchall()
+            w_ven = 0
+            for s in res1:
+                w_ven = float(s["suma1"])
 
-#            }
-##print vals
-#            temporal_obj.create(vals)
+            #          cond= [('product_id','=',r['product_id']),('ano','=',r['ano'] ),('semana','=', wsem_new  )]
+            #          datos_ids = datos_obj.search( cond, limit=1 )
+            #          if datos_ids:
+            #             w_cne =datos_ids.mps - datos_ids.ventas_ptes
+            #             if w_cne<0:
+            #                w_cne=0
+            #          else:
+            #             w_cne=w_cant
 
-# Como ya tenemos los registros buenos en sale.mps.temp, borramos la tabla sale.mps
-#        self._cr.execute("DELETE FROM sale_mps " )
+            vals = {
+                "product_id": r["product_id"],
+                "ano": wano_new,
+                "semana": wsem_new,
+                "category": r["category"],
+                "repetir": r["repetir"],
+                "state": r["state"],
+                "cantidad": w_cant,
+                "cantidad_ventas": w_ven,
+                "netea_mps": r["netea_mps"],  # Generar Avisos
+                # NO Lo hago, se hace en el script  19-1-2021
+                #       explo=self.env['sale.mrp.aviso.ventas']
+                #       explo.generar_sale_mrp_aviso()
+            }
+            ##print vals
+            temporal_obj.create(vals)
 
-#  Y grabamos de nuevo a sale.mps
+        # Como ya tenemos los registros buenos en sale.mps.temp, borramos la tabla sale.mps
+        self.env.flush_all()
+        self._cr.execute("DELETE FROM sale_mps ")
+        self.env.invalidate_all()
 
-#        mps_obj=self.env['sale.mps']
+        #  Y grabamos de nuevo a sale.mps
 
-#        sql="select product_id,ano,semana,fecha_mps,category,cantidad,cantidad_ventas  cven,repetir,netea_mps,state \
-#            from sale_mps_temp \
-#            order by product_id,ano,semana"
-#        self.env.cr.execute(sql)
-#        res= self.env.cr.dictfetchall()
+        mps_obj = self.env["sale.mps"]
 
-#        for r in res:
-#            w_cant=float(r['cantidad'])
-#            w_cven=float(r['cven'])
-#            vals = {
-#                'product_id':r['product_id'] ,
-#                'ano' :r['ano'],
-#                'semana':r['semana'],
-#                'category':r['category' ],
-#                'repetir':r['repetir' ],
-#                'state':r['state' ],
-#                'cantidad':w_cant,
-#                'cantidad_ventas':w_cven,
-#                'netea_mps':r['netea_mps' ],
-#            }
-#            mps_obj.create(vals)
+        sql = (
+            "select product_id,ano,semana,fecha_mps,category,cantidad,cantidad_ventas  cven,repetir,netea_mps,state \
+           from sale_mps_temp \
+           order by product_id,ano,semana"
+        )
+        self.env.flush_all()
+        self.env.cr.execute(sql)
+        self.env.invalidate_all()
+        res = self.env.cr.dictfetchall()
 
+        for r in res:
+            w_cant = float(r["cantidad"])
+            w_cven = float(r["cven"])
+            vals = {
+                "product_id": r["product_id"],
+                "ano": r["ano"],
+                "semana": r["semana"],
+                "category": r["category"],
+                "repetir": r["repetir"],
+                "state": r["state"],
+                "cantidad": w_cant,
+                "cantidad_ventas": w_cven,
+                "netea_mps": r["netea_mps"],
+            }
+            mps_obj.create(vals)
 
-#        return True
+        return True
 
 
 class SaleMpsLineas(models.Model):
@@ -333,14 +324,6 @@ class SaleMpsTemp(models.Model):
                 except ValueError:
                     fecha = False
             r.fecha_mps = fecha
-
-    #     @api.depends('ano','semana')
-    #     @api.one
-    #     def _compute_fecha(self):
-    #         if self.ano and self.semana:
-    #            d=str(self.ano)+"-W"+str(self.semana)
-    #  saco el dia que es lunes   de la semana y año en cuestion.
-    #            self.fecha_mps=datetime.strptime(d + '-1', "%Y-W%W-%w")
 
     product_id = fields.Many2one("product.product", "Producto", required=True)
     ano = fields.Integer(string="Año", required=True)

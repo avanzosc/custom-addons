@@ -36,19 +36,18 @@
     </field>
   </record>
 
-  <!-- v10 reemplazaba el campo name de la busqueda para buscar tambien por
-         client_order_ref y relacion_ov. Se deja solo la busqueda por el campo
-         nuevo relacion_ov. -->
   <record id="ina_view_sale_proy_order_filter" model="ir.ui.view">
     <field name="name">ina.view.sale.proy.order.filter</field>
     <field name="model">sale.order</field>
     <field name="inherit_id" ref="sale.view_sales_order_filter" />
     <field name="arch" type="xml">
-      <!-- v10 comentado (views/sale_order_proyecto.xml l.47-49):
-                          <field name="name" position="replace">
-                                <field name="name" string="Numero Pedido" filter_domain="['|','|',('name','ilike',self),('client_order_ref','ilike',self),('relacion_ov','ilike',self)]"/>
-                          </field>
-            -->
+      <!-- v10: replace del campo name; en v18 se cambian sus atributos -->
+      <field name="name" position="attributes">
+        <attribute name="string">Numero Pedido</attribute>
+        <attribute
+          name="filter_domain"
+        >['|', '|', ('name', 'ilike', self), ('client_order_ref', 'ilike', self), ('relacion_ov', 'ilike', self)]</attribute>
+      </field>
       <xpath expr="//search" position="inside">
         <field name="relacion_ov" />
       </xpath>

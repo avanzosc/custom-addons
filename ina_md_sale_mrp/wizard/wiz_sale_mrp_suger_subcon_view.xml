@@ -1,31 +1,34 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version='1.0' encoding='UTF-8' ?>
 <odoo>
-  <!-- Migracion v18: wizard comentado (no se carga).
+  <record id="wiz_sale_mrp_suger_subcon" model="ir.ui.view">
+    <field name="name">wiz_sale_mrp_suger_subcon</field>
+    <field name="model">wiz.sale.mrp.suger.subcon</field>
+    <field name="arch" type="xml">
+      <form string="Wizard para Generar Sugerencias Subcont">
+        <group>
+          <span
+            colspan="2"
+          >Se crearan Sugerencias de subcont desde multinivel ventas </span>
+        </group>
 
+        <footer>
+          <button
+            name="wiz_generar_sugerencias"
+            string="Generar Sugerencias"
+            type="object"
+            class="btn-primary"
+          />
+          <button string="Cancelar" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
 
-        <record id="wiz_sale_mrp_suger_subcon" model="ir.ui.view">
-            <field name="name">wiz_sale_mrp_suger_subcon</field>
-            <field name="model">wiz.sale.mrp.suger.subcon</field>
-            <field name="arch" type="xml">
-            <form string="Wizard para Generar Sugerencias Subcont" >
-              <group>
-                 <label string="Se crearan Sugerencias de subcont desde multinivel ventas " />
-              </group>
-
-                <footer>
-                   <button icon="gtk-execute" name="wiz_generar_sugerencias" string="Generar Sugerencias" type="object" class="oe_highlight" />
-                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
-                </footer>
-            </form>
-            </field>
-        </record>
-
-        <act_window id="action_wiz_sale_mrp_suger_subcon"
-            key2="client_action_multi" name="Generar Sugerencias Subcont"
-            res_model="wiz.sale.mrp.suger.subcon" src_model="sale.mrp"
-            multi="True"
-            view_mode="form" target="new" view_type="form" />
-
-
--->
+  <record id="action_wiz_sale_mrp_suger_subcon" model="ir.actions.act_window">
+    <field name="name">Generar Sugerencias Subcont</field>
+    <field name="res_model">wiz.sale.mrp.suger.subcon</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="binding_model_id" ref="model_sale_mrp" />
+  </record>
 </odoo>

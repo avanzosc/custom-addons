@@ -1,24 +1,79 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <!-- Migracion v18: se muestran los objetos y campos nuevos. Los botones a
-         metodos comentados, los grupos/menus de modulos no disponibles en v18
-         (mrp_plm, ina_md_qc_campos) y zip_id quedan comentados. -->
+  <!-- Migracion v18: los menus de modulos no disponibles en v18 (mrp_plm,
+         ina_md_qc_campos) y zip_id quedan comentados. -->
   <record id="view_proyecto_order_form" model="ir.ui.view">
     <field name="name">proyecto.order.form</field>
     <field name="model">proyecto.order</field>
     <field name="arch" type="xml">
       <form string="Proyectos de Ventas">
         <header>
-          <!-- v10 comentado (views/proyecto_order.xml l.11-18):
-                                    <button name="action_validar" string="Validar Proyecto" states="draft,modificar" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
-                                    <button name="action_cancel" states="draft,validado,desarrollo,done,activo" string="Cancelar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" confirm="Estas seguro ?, pudiera haber OCs, OVs u OFs creadas y/o procesadas" />
-                                    <button name="action_done" states="desarrollo" string="Terminar Proyecto" type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager" />
-                                    <button name="action_activo" states="done" string="Activar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
-                                    <button name="action_fabricado" states="activo" string="Poner Fabricado" type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager" />
-                                    <button name="action_close" states="fabricado" string="Cerrar Proyecto" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
-                                    <button name="action_poner_borrador" states="cancel" string="Volver a Borrador" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
-                                    <button name="action_abrir" states="close,done,activo" string="Volver a Desarrollo" type="object" class="oe_highlight" groups="ina_mc_permisos.group_inael_ot_direc" />
-                    -->
+          <!-- v10: grupo mrp_plm.group_plm_manager (PLM, Enterprise) -> mrp.group_mrp_manager -->
+          <button
+            name="action_validar"
+            string="Validar Proyecto"
+            invisible="state not in ('draft', 'modificar')"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+          />
+          <button
+            name="action_cancel"
+            invisible="state not in ('draft', 'validado', 'desarrollo', 'done', 'activo')"
+            string="Cancelar Proyecto"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+            confirm="Estas seguro ?, pudiera haber OCs, OVs u OFs creadas y/o procesadas"
+          />
+          <button
+            name="action_done"
+            invisible="state != 'desarrollo'"
+            string="Terminar Proyecto"
+            type="object"
+            class="oe_highlight"
+            groups="mrp.group_mrp_manager"
+          />
+          <button
+            name="action_activo"
+            invisible="state != 'done'"
+            string="Activar Proyecto"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+          />
+          <button
+            name="action_fabricado"
+            invisible="state != 'activo'"
+            string="Poner Fabricado"
+            type="object"
+            class="oe_highlight"
+            groups="mrp.group_mrp_manager"
+          />
+          <button
+            name="action_close"
+            invisible="state != 'fabricado'"
+            string="Cerrar Proyecto"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+          />
+          <button
+            name="action_poner_borrador"
+            invisible="state != 'cancel'"
+            string="Volver a Borrador"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+          />
+          <button
+            name="action_abrir"
+            invisible="state not in ('close', 'done', 'activo')"
+            string="Volver a Desarrollo"
+            type="object"
+            class="oe_highlight"
+            groups="ina_mc_permisos.group_inael_ot_direc"
+          />
           <field
             name="state"
             widget="statusbar"
@@ -26,25 +81,36 @@
           />
         </header>
         <sheet>
-          <!-- v10 comentado (views/proyecto_order.xml l.22-38):
-                                    <div class="oe_button_box" name="button_box">
-                                         <button string="Compras Criticas" type="object"
-                                         name= "action_ver_suge_oc"
-                                         class="oe_stat_button" icon="fa-truck" />
-
-                                         <button string="Fabricacion Critica" type="object"
-                                         name= "action_ver_suge_of"
-                                         class="oe_stat_button" icon="fa-industry" />
-
-                                         <button string="Ventas" type="object"
-                                         name= "action_ver_ventas"
-                                         class="oe_stat_button" icon="fa-usd" />
-
-                                         <button string="Fabricacion" type="object"
-                                         name= "action_ver_fabrica"
-                                         class="oe_stat_button" icon="fa-list-alt" />
-                                    </div>
-                    -->
+          <div class="oe_button_box" name="button_box">
+            <button
+              string="Compras Criticas"
+              type="object"
+              name="action_ver_suge_oc"
+              class="oe_stat_button"
+              icon="fa-truck"
+            />
+            <button
+              string="Fabricacion Critica"
+              type="object"
+              name="action_ver_suge_of"
+              class="oe_stat_button"
+              icon="fa-industry"
+            />
+            <button
+              string="Ventas"
+              type="object"
+              name="action_ver_ventas"
+              class="oe_stat_button"
+              icon="fa-usd"
+            />
+            <button
+              string="Fabricacion"
+              type="object"
+              name="action_ver_fabrica"
+              class="oe_stat_button"
+              icon="fa-list-alt"
+            />
+          </div>
           <div class="oe_title">
             <label for="name" />
             <h1>
@@ -149,10 +215,13 @@
               <field name="estudio_cober" />
               <field name="cobertura" />
               <field name="mail_estudio_cober" invisible="not estudio_cober" />
-              <!-- v10 comentado (views/proyecto_order.xml l.120-121):
-                                                   <button name="icon_email" string="Enviar eMail" type="object" attrs="{'invisible':['|',('mail_estudio_cober', '=',True  ),('estudio_cober','=', False)]} "
-                                                        icon="fa-envelope-o" />
-                            -->
+              <button
+                name="icon_email"
+                string="Enviar eMail"
+                type="object"
+                invisible="mail_estudio_cober or not estudio_cober"
+                icon="fa-envelope-o"
+              />
             </group>
             <group string="Gestion Comercial">
               <field name="plano_envi" />
@@ -183,13 +252,15 @@
               </field>
             </page>
             <page string="Compras Criticas" name="compras_criticas">
-              <!-- v10 comentado (views/proyecto_order.xml l.150-154):
-                                                    <button name="action_crea_sug_oc" string="Crear Sugerencias"
-                                                            help="Crear sugerencias de compras criticas"
-                                                            type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager"
-                                                            attrs="{'invisible': [('suge_oc', '=', True)]}"
-                                                            />
-                            -->
+              <button
+                name="action_crea_sug_oc"
+                string="Crear Sugerencias"
+                help="Crear sugerencias de compras criticas"
+                type="object"
+                class="oe_highlight"
+                groups="mrp.group_mrp_manager"
+                invisible="suge_oc"
+              />
               <field name="line_compras_ids">
                 <list string="Productos" editable="bottom">
                   <field name="product_id" readonly="suger_creada" />
@@ -207,13 +278,15 @@
               </field>
             </page>
             <page string="Fabricacion Critica" name="fabricacion_critica">
-              <!-- v10 comentado (views/proyecto_order.xml l.167-171):
-                                                    <button name="action_crea_sug_of" string="Crear Sugerencias"
-                                                            help="Crear sugerencias de fabricacion critica"
-                                                            type="object" class="oe_highlight" groups="mrp_plm.group_plm_manager"
-                                                            attrs="{'invisible': [('suge_of', '=', True)]}"
-                                                            />
-                            -->
+              <button
+                name="action_crea_sug_of"
+                string="Crear Sugerencias"
+                help="Crear sugerencias de fabricacion critica"
+                type="object"
+                class="oe_highlight"
+                groups="mrp.group_mrp_manager"
+                invisible="suge_of"
+              />
               <field name="line_fabrica_ids">
                 <list string="Productos" editable="bottom">
                   <field name="product_id" />
@@ -228,9 +301,13 @@
               <field name="line_documen_ids">
                 <list string="Documentos" editable="bottom">
                   <field name="fichero" />
-                  <!-- v10 comentado (views/proyecto_order.xml l.187-187):
-                                                                   <button type="object" name="action_ver_docu" string="Descargar Documento" icon="fa-download"  attrs="{'invisible': [('existe_fichero', '=', False )]}"/>
-                                    -->
+                  <button
+                    type="object"
+                    name="action_ver_docu"
+                    string="Descargar Documento"
+                    icon="fa-download"
+                    invisible="not existe_fichero"
+                  />
                   <field name="carpeta" readonly="1" />
                   <field name="existe_fichero" decoration-danger="not existe_fichero" />
                   <field name="nota" />
@@ -267,12 +344,22 @@
                   />
                   <field name="create_uid" string="Creado por" readonly="1" />
                   <field name="aceptada" readonly="1" />
-                  <!-- v10 comentado (views/proyecto_order.xml l.215-218):
-                                                                    <button type="object" name="action_poner_ok_modif" string="Aceptar la modificacion"
-                                                                        attrs="{'invisible': [('aceptada', '=', True) ]}"  icon="fa-thumbs-up"  groups="ina_mc_permisos.group_inael_ot_direc"  />
-                                                                    <button type="object" name="action_poner_nook_modif" string="No aceptar modificacion"
-                                                                        attrs="{'invisible': [('aceptada', '=', False) ]}"  icon="fa-thumbs-down"  groups="ina_mc_permisos.group_inael_ot_direc"  />
-                                    -->
+                  <button
+                    type="object"
+                    name="action_poner_ok_modif"
+                    string="Aceptar la modificacion"
+                    invisible="aceptada"
+                    icon="fa-thumbs-up"
+                    groups="ina_mc_permisos.group_inael_ot_direc"
+                  />
+                  <button
+                    type="object"
+                    name="action_poner_nook_modif"
+                    string="No aceptar modificacion"
+                    invisible="not aceptada"
+                    icon="fa-thumbs-down"
+                    groups="ina_mc_permisos.group_inael_ot_direc"
+                  />
                   <field name="aceptada_causa" />
                 </list>
               </field>

@@ -1,180 +1,169 @@
-# Migracion v18: wizard comentado (no se importa).
-# Lineas largas en el codigo v10 comentado:
-# ruff: noqa: E501
-# # -*- coding: utf-8 -*-
-# ##############################################################################
-# # For copyright and license notices, see __openerp__.py file in root directory
-# ##############################################################################
-# from openerp import models, fields, api, exceptions, _
-# import openerp.addons.decimal_precision as dp
-# from datetime import datetime
-# from datetime import timedelta
-#
-# class WizCrearOcSaleMrp(models.TransientModel):
-#
-#     _name = 'wiz.crear.oc.sale.mrp'
-#     _description = 'Crear OC'
-#
-#     fecha_pedido = fields.Datetime("Fecha de Pedidos",
-#       default=lambda self: fields.Date.context_today(self) )
-#
-#
-#     @api.multi
-#     def action_crear_oc(self):
-# # @@@o@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@22
-#
-#         active_ids=self.env.context.get('active_ids',[])
-#
-#         w_aviso=False
-#         for suge in self.env['sale.mrp.sugerencia.compra'].browse(self.env.context.get('active_ids')):
-#
-#             if suge.partner_id.purchase_warn_msg:
-#                w_aviso = suge.partner_id.name.strip() + " : \n\n" + suge.partner_id.purchase_warn_msg
-#
-#             wcia_id = self.env.ref('base.main_company')
-#
-#             if suge.state=='cancelado' or suge.state=='realizado':
-#                continue
-#             if not suge.partner_id:
-#                raise exceptions.Warning(_( 'La sugerencia de (%s) no tiene Proveedor' % (suge.product_id.name) ))
-#                continue
-#             if suge.product_id.bloqueado_sugerencia:
-#                raise exceptions.Warning(_( 'La sugerencia de (%s) esta bloqueada para sugerencia, debe hacerla manual.' % (suge.product_id.default_code + " "+ suge.partner_id.name) ))
-#                continue
-#
-# #           fpos = self.env['account.fiscal.position'].with_context(company_id=self.company_id.id).get_fiscal_position(self.partner_id.id)
-# #           self = self.with_context(force_company=company.id, company_id=company.id)
-#
-#             PurchaseOrder = self.env['purchase.order']
-#             PurchaseOrderLine = self.env['purchase.order.line']
-#
-#
-#             w_usuario=self.env.user.id
-#
-#
-# # Ver si existe pedido para ese proveed en esa semana
-# #           cond = [ ('partner_id','=',wprov.id),('state','=','draft'),('date_planned','>=',f_ini),('date_planned','<=',f_fin)  ]
-# #           pedidos_ids=PurchaseOrderLine.search( cond, limit=1)
-#
-#             cond = [ ('partner_id','=',suge.partner_id.id),('state','=','draft'),('semana_entrega','=',suge.semana_entrega),('create_uid','=',w_usuario)  ]
-#             pedidos_ids=PurchaseOrder.search( cond, limit=1)
-#
-#             if pedidos_ids:   # Encontrado pedido
-#                cond = [ ('order_id','=',pedidos_ids.id),('product_id','=',suge.product_id.id  ) ]
-#                pedidos_ref_ids=PurchaseOrderLine.search( cond, limit=1)
-#                if pedidos_ref_ids:   # Encontrada linea del pedido con la misma referencia, modificamos la cantidad
-#                   nueva_cantidad=pedidos_ref_ids.product_qty + suge.cantidad
-#                   val={'product_qty':nueva_cantidad,'price_unit':suge.precio_unit }
-#                   pedidos_ref_ids.write(val)   # regrabamos la cantidad
-#                else:  # no hemos encontrado ninguna referencia en este pedido.
-#                   po_line_vals = self._prepare_purchase_order_line_data(suge, pedidos_ids.id, wcia_id)
-#                   PurchaseOrderLine.create(po_line_vals)
-#             else: # no hemos encontrado pedidos
-#                po_vals = self._prepare_purchase_order_data(suge, wcia_id, suge.partner_id)
-#                orden_compra = PurchaseOrder.create(po_vals[0])
-#
-#                po_line_vals = self._prepare_purchase_order_line_data(suge, orden_compra.id, wcia_id)
-#                PurchaseOrderLine.create(po_line_vals)
-#
-# # Grabo estado a realiado
-#             val_sug={'state':'realizado' }
-#             suge.write(val_sug)   # regrabamos el estado
-#
-#         if w_aviso:
-#            w_mensaje=w_aviso
-#            message_id = self.env['ina.mensaje.wizard'].create({'mensaje': _('%s' % (w_mensaje) )})
-#            return {
-#                'name': _('ATENCION'),
-#                'type': 'ir.actions.act_window',
-#                'view_mode': 'form',
-#                'res_model': 'ina.mensaje.wizard',
-#                # pasa el id
-#                'res_id': message_id.id,
-#                'target': 'new'
-#            }
-#         else:
-#            return True
-#
-#     @api.one
-#     def _prepare_purchase_order_data(self, suge, wcia,wprov):
-#
-#         PurchaseOrder = self.env['purchase.order']
-#
-#         walmacen=self.env['stock.warehouse'].search([], limit=1).id
-#         if not walmacen:
-#             raise exceptions.Warning(_( 'Configure correctamente el almacen.' ))
-#
-#         picking_type_id = self.env['stock.picking.type'].search([
-#             ('code', '=', 'incoming'), ('warehouse_id', '=', walmacen)
-#         ], limit=1)
-#         if not picking_type_id:
-#             picking_type_id = PurchaseOrder.sudo()._default_picking_type()
-#
-# #       origen="MRP-"+str(self.fecha_pedido)+" Año:"+str(suge.ano)+" Sem:"+str(suge.semana)
-#         hoy=datetime.now().strftime("%d/%m/%Y")
-#         w_a=hoy[6:10]
-#         w_m=hoy[3:5]
-#         w_d=hoy[0:2]
-#         origen="MRP-"+str(w_d)+"/"+str(w_m)+"/"+str(w_a)+ " Año:"+str(suge.ano)+" Sem:"+str(suge.semana)
-#
-#
-#         res = {
-#             'name': self.env['ir.sequence'].sudo().next_by_code('purchase.order'),
-#             'origin': origen,
-#             'partner_id': wprov.id,
-#             'picking_type_id': picking_type_id.id,
-#             'date_order': self.fecha_pedido,
-#             'company_id': wcia.id,
-#             'fiscal_position_id': wprov.property_account_position_id.id,
-#             'payment_term_id': wprov.property_supplier_payment_term_id.id,
-#             'autorizacion_solicitud':True,
-#             'contabilizado_solicitud':True,
-#             'semana_entrega':suge.semana_entrega,
-# #           'auto_generated': True,
-# #           'auto_sale_order_id': self.id,
-# #           'partner_ref': self.name,
-#
-# #           'currency_id': self.currency_id.id
-#         }
-#         return res
-#
-#     @api.model
-#     def _prepare_purchase_order_line_data(self, suge, orden_compra, wcia):
-#         wcant=suge.cantidad
-#         wprec=suge.precio_unit
-#
-# #       hoy=fields.datetime.now()
-# #       wfec_previs=hoy+timedelta(suge.dias)
-#
-#         # computing Default taxes of so_line. It may not affect because of parallel company relation
-#         taxes = suge.product_id.supplier_taxes_id
-#
-#         # fetch taxes by company
-#         company_taxes = [tax_rec.id for tax_rec in taxes if tax_rec.company_id.id == wcia.id]
-#         w_name=suge.product_id.name if suge.product_id.name else ""
-#
-#         d=str(suge.ano)+"-W"+str(suge.semana_entrega)
-#         pre=datetime.strptime(d + '-1', "%Y-W%W-%w")
-#         vie=datetime.strptime( ( str(pre.strftime('%Y'))+"-W"+str(pre.strftime('%W')) )+'-5', "%Y-W%W-%w")  # saco el lunes de la fecha nec
-#
-#
-#         if suge.product_id.description_purchase:
-#            w_name+="\n"
-#            w_name+=suge.product_id.description_purchase
-#         return {
-#             'name': w_name,
-#             'order_id': orden_compra,
-#             'product_qty': wcant,
-#             'product_id': suge.product_id and suge.product_id.id or False,
-#             'product_uom': suge.product_id and suge.product_id.uom_po_id.id ,
-#             'price_unit': wprec or 0.0,
-#             'company_id': wcia.id,
-#             'date_planned': vie,
-#             'location_dest_id':suge.product_id and suge.product_id.location_dest_id.id or False,
-#             'taxes_id': [(6, 0, company_taxes)],
-#         }
-#
-#
-#
-# #******************************************************************************************************************************
-#
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
+# ruff: noqa: E501, E741
+from datetime import datetime
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class WizCrearOcSaleMrp(models.TransientModel):
+    _name = "wiz.crear.oc.sale.mrp"
+    _description = "Crear OC"
+
+    _modelo_sugerencia = "sale.mrp.sugerencia.compra"
+
+    fecha_pedido = fields.Datetime(
+        string="Fecha de Pedidos",
+        default=lambda self: fields.Date.context_today(self),
+    )
+
+    def action_crear_oc(self):  # noqa: C901
+        w_aviso = False
+        purchase_obj = self.env["purchase.order"]
+        line_obj = self.env["purchase.order.line"]
+        wcia_id = self.env.ref("base.main_company")
+        for suge in self.env[self._modelo_sugerencia].browse(
+            self.env.context.get("active_ids")
+        ):
+            if suge.partner_id.purchase_warn_msg:
+                w_aviso = (
+                    suge.partner_id.name.strip()
+                    + " : \n\n"
+                    + suge.partner_id.purchase_warn_msg
+                )
+            if suge.state in ("cancelado", "realizado"):
+                continue
+            if not suge.partner_id:
+                raise UserError(
+                    _("La sugerencia de (%s) no tiene Proveedor", suge.product_id.name)
+                )
+            if (
+                "bloqueado_sugerencia" in suge.product_id._fields
+                and suge.product_id.bloqueado_sugerencia
+            ):
+                raise UserError(
+                    _(
+                        "La sugerencia de (%s) esta bloqueada para sugerencia, "
+                        "debe hacerla manual.",
+                        f"{suge.product_id.default_code} {suge.partner_id.name}",
+                    )
+                )
+            # Ver si existe pedido para ese proveedor en esa semana
+            pedido = purchase_obj.search(
+                [
+                    ("partner_id", "=", suge.partner_id.id),
+                    ("state", "=", "draft"),
+                    ("semana_entrega", "=", suge.semana_entrega),
+                    ("create_uid", "=", self.env.user.id),
+                ],
+                limit=1,
+            )
+            if pedido:  # Encontrado pedido
+                linea = line_obj.search(
+                    [
+                        ("order_id", "=", pedido.id),
+                        ("product_id", "=", suge.product_id.id),
+                    ],
+                    limit=1,
+                )
+                if linea:  # misma referencia: modificamos la cantidad
+                    linea.write(
+                        {
+                            "product_qty": linea.product_qty + suge.cantidad,
+                            "price_unit": suge.precio_unit,
+                        }
+                    )
+                else:
+                    line_obj.create(
+                        self._prepare_purchase_order_line_data(suge, pedido.id, wcia_id)
+                    )
+            else:  # no hemos encontrado pedidos
+                orden_compra = purchase_obj.create(
+                    self._prepare_purchase_order_data(suge, wcia_id, suge.partner_id)
+                )
+                line_obj.create(
+                    self._prepare_purchase_order_line_data(
+                        suge, orden_compra.id, wcia_id
+                    )
+                )
+            # Grabo estado a realizado
+            suge.write({"state": "realizado"})
+        if w_aviso:
+            # v10 usaba ina.mensaje.wizard (modulo no migrado)
+            if "ina.mensaje.wizard" in self.env:
+                message = self.env["ina.mensaje.wizard"].create({"mensaje": w_aviso})
+                return {
+                    "name": _("ATENCION"),
+                    "type": "ir.actions.act_window",
+                    "view_mode": "form",
+                    "res_model": "ina.mensaje.wizard",
+                    "res_id": message.id,
+                    "target": "new",
+                }
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {"title": _("ATENCION"), "message": w_aviso, "sticky": True},
+            }
+        return True
+
+    def _prepare_purchase_order_data(self, suge, wcia, wprov):
+        purchase_obj = self.env["purchase.order"]
+        walmacen = self.env["stock.warehouse"].search([], limit=1).id
+        if not walmacen:
+            raise UserError(_("Configure correctamente el almacen."))
+        picking_type_id = self.env["stock.picking.type"].search(
+            [("code", "=", "incoming"), ("warehouse_id", "=", walmacen)], limit=1
+        )
+        origen = "MRP-{} Año:{} Sem:{}".format(
+            datetime.now().strftime("%d/%m/%Y"), suge.ano, suge.semana
+        )
+        res = {
+            "name": self.env["ir.sequence"].sudo().next_by_code("purchase.order"),
+            "origin": origen,
+            "partner_id": wprov.id,
+            "date_order": self.fecha_pedido,
+            "company_id": wcia.id,
+            "fiscal_position_id": wprov.property_account_position_id.id,
+            "payment_term_id": wprov.property_supplier_payment_term_id.id,
+            "semana_entrega": suge.semana_entrega,
+        }
+        if picking_type_id:
+            res["picking_type_id"] = picking_type_id.id
+        # v10: campos de modulos de compras v10 no migrados
+        for campo in ("autorizacion_solicitud", "contabilizado_solicitud"):
+            if campo in purchase_obj._fields:
+                res[campo] = True
+        return res
+
+    @api.model
+    def _prepare_purchase_order_line_data(self, suge, orden_compra, wcia):
+        product = suge.product_id
+        # Default taxes, filtrados por compania
+        company_taxes = product.supplier_taxes_id.filtered(
+            lambda t: t.company_id.id == wcia.id
+        )
+        w_name = product.name or ""
+        if product.description_purchase:
+            w_name += "\n" + product.description_purchase
+        d = str(suge.ano) + "-W" + str(suge.semana_entrega)
+        pre = datetime.strptime(d + "-1", "%Y-W%W-%w")
+        # viernes de la semana de entrega
+        vie = datetime.strptime(pre.strftime("%Y-W%W") + "-5", "%Y-W%W-%w")
+        res = {
+            "name": w_name,
+            "order_id": orden_compra,
+            "product_qty": suge.cantidad,
+            "product_id": product.id,
+            "product_uom": product.uom_po_id.id,
+            "price_unit": suge.precio_unit or 0.0,
+            "company_id": wcia.id,
+            "date_planned": vie,
+            "taxes_id": [(6, 0, company_taxes.ids)],
+        }
+        # v10: location_dest_id del producto (campo de modulo v10 no migrado)
+        if "location_dest_id" in product._fields and "location_dest_id" in (
+            self.env["purchase.order.line"]._fields
+        ):
+            res["location_dest_id"] = product.location_dest_id.id
+        return res
