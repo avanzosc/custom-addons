@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_subcontrata_tarifa_user,product.subcontrata.tarifa user,model_product_subcontrata_tarifa,base.group_user,1,1,1,1
+access_product_subcontrata_ruta_user,product.subcontrata.ruta user,model_product_subcontrata_ruta,base.group_user,1,1,1,1
+access_order_subcontrata_user,order.subcontrata user,model_order_subcontrata,base.group_user,1,1,1,1
+access_order_subcontrata_ruta_user,order.subcontrata.ruta user,model_order_subcontrata_ruta,base.group_user,1,1,1,1
+access_order_subcontrata_lista_user,order.subcontrata.lista user,model_order_subcontrata_lista,base.group_user,1,1,1,1
+access_order_subcontrata_ruta_historia_user,order.subcontrata.ruta.historia user,model_order_subcontrata_ruta_historia,base.group_user,1,1,1,1
+access_order_subcontrata_lista_historia_user,order.subcontrata.lista.historia user,model_order_subcontrata_lista_historia,base.group_user,1,1,1,1

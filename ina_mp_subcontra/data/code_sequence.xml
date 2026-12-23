@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+  <!-- v10: id="Secuencia Subcontratacion" (v18 no admite espacios en el xml id) -->
+  <record id="seq_order_subcontrata" model="ir.sequence">
+    <field name="name">Subcon Code</field>
+    <field name="code">order.subcontrata</field>
+    <field eval="4" name="padding" />
+    <field eval="True" name="use_date_range" />
+    <field name="prefix">SU%(y)s</field>
+  </record>
+</odoo>

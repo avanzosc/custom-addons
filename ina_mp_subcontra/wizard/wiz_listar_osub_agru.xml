@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<openerp>
+  <data>
+    <record id="wiz_listar_osub_agru" model="ir.ui.view">
+      <field name="name">wiz.listar.osub.agru</field>
+      <field name="model">wiz.listar.osub.agru</field>
+      <field name="arch" type="xml">
+        <form string="Imprimir Orden Subcontratacion Agrupadas">
+          <field name="state" invisible="1" />
+          <field name="name" invisible="1" />
+          <group states="choose" string="Preparación del documento">
+            <field name="sin_precios" />
+          </group>
+          <group string="Informacion">
+            <label
+              string="Si esta marcado Agrupar por Partner, todo saldra agrupado."
+            />
+          </group>
+          <group>
+            <label
+              string="Se creara un fichero pdf por pedido en comun/odoo/subcontratacion/.. "
+            />
+          </group>
+          <div states="get" string="Descarga del documento">
+            <h2>Listo para descargar</h2>
+            <p>Para descargar el documento pulsa aqui: <field
+              name="data"
+              readonly="1"
+              filename="name"
+            /></p>
+          </div>
+          <footer states="choose">
+            <button
+              name="export_pdf"
+              string="Crear PDF"
+              type="object"
+              class="btn-primary"
+            />
+            <button
+              special="cancel"
+              string="Cancelar"
+              type="object"
+              class="btn-default"
+            />
+          </footer>
+          <footer states="get">
+            <button
+              special="cancel"
+              string="Cerrar"
+              type="object"
+              class="btn-primary"
+            />
+          </footer>
+        </form>
+      </field>
+    </record>
+
+    <act_window
+      name="Listar Ordenes Agrupadas"
+      res_model="wiz.listar.osub.agru"
+      src_model="order.subcontrata"
+      view_mode="form"
+      target="new"
+      multi="True"
+      key2="client_action_multi"
+      id="action_wiz_listar_osub_agru"
+    />
+  </data>
+</openerp>
