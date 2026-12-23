@@ -7,7 +7,7 @@
     "license": "AGPL-3",
     "author": "INAEL,jag",
     "website": "https://github.com/avanzosc/custom-addons",
-    "depends": ["mrp", "product"],
+    "depends": ["account", "mrp", "product", "sales_team"],
     "data": [
         "security/ir.model.access.csv",
         "views/product_category_views.xml",
