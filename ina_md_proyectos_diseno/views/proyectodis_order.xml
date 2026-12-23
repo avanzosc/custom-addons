@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: se muestran los objetos y campos nuevos. Los botones a
+         metodos comentados quedan comentados. -->
+  <record id="view_proyectodis_order_form" model="ir.ui.view">
+    <field name="name">proyectodis.order.form</field>
+    <field name="model">proyectodis.order</field>
+    <field name="arch" type="xml">
+      <form string="Proyectos de Diseño Ingenieria">
+        <header>
+          <!-- v10 comentado (views/proyectodis_order.xml l.11-12):
+                                    <button name="action_cancel" states="draft,inicial,realiza,fabrica,verifica,valida" string="Cancelar proyecto" type="object" class="oe_highlight" confirm="Estas seguro ?" />
+                                    <button name="action_close" states="fabricado" string="Cerrar proyecto" type="object" class="oe_highlight" />
+                    -->
+          <field
+            name="state"
+            widget="statusbar"
+            statusbar_visible="draft,inicial,realiza,fabrica,verifica,valida,close"
+            options="{'clickable': '1'}"
+          />
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <label for="name" />
+            <h1>
+              <field name="name" readonly="1" />
+            </h1>
+          </div>
+          <group col="2">
+            <group string="Proyecto">
+              <field name="proyectodis" required="1" />
+              <field name="descripcion" />
+              <field name="mercado" required="1" />
+              <field name="cia_id" invisible="mercado != 'nacional'" />
+              <field name="partner_id" />
+              <field name="observa" />
+              <field name="create_uid" string="Creado por" readonly="1" />
+              <field name="asignado_id" />
+            </group>
+            <group string="Datos Tecnicos">
+              <field name="tension" required="1" />
+              <field name="tension2" invisible="1" />
+              <field name="tension_nominal" invisible="proyectodis != 'centros'" />
+              <field name="motorizacion" invisible="proyectodis != 'celdas'" />
+              <field name="moto_tension" invisible="proyectodis != 'celdas'" />
+              <field
+                name="rele_proteccion"
+                invisible="proyectodis not in ('celdas', 'centros')"
+              />
+              <field name="funciones_rele" invisible="proyectodis != 'centros'" />
+              <field name="fusibles" invisible="proyectodis != 'centros'" />
+              <field
+                name="poten_trafo"
+                invisible="proyectodis not in ('celdas', 'centros')"
+              />
+              <field
+                name="intensidad"
+                invisible="proyectodis not in ('celdas', 'centros')"
+              />
+              <field name="hormigon" invisible="proyectodis != 'centros'" />
+              <field name="tierras" invisible="proyectodis != 'centros'" />
+              <field name="alumbrado" invisible="proyectodis != 'centros'" />
+              <field name="trafo_1" invisible="proyectodis != 'centros'" />
+              <field name="trafo_2" invisible="proyectodis != 'centros'" />
+              <field name="celdas" invisible="proyectodis != 'centros'" />
+              <field name="etapas" invisible="1" />
+            </group>
+          </group>
+          <notebook>
+            <page string="Etapas" name="etapas">
+              <!-- v10 comentado (views/proyectodis_order.xml l.62-66):
+                                                    <button name="action_crear_etapas" string="Crear Etapas"
+                                                            help="Crear las etapas de diseño"
+                                                            type="object" class="oe_highlight"
+                                                            attrs="{'invisible': [('etapas', '=', True)]}"
+                                                            />
+                            -->
+              <field name="line_etapas_ids">
+                <list string="Etapas" editable="bottom">
+                  <field name="etapa" />
+                  <field name="eta_tex" />
+                  <field name="eta_fecha_ini" readonly="eta_fechas_ok" widget="date" />
+                  <field name="eta_fecha_fin" readonly="eta_fechas_ok" widget="date" />
+                  <field name="eta_fechas_ok" readonly="1" />
+                  <!-- v10 comentado (views/proyectodis_order.xml l.74-75):
+                                                                    <button type="object" name="action_cerrar_fechas" string="Bloquear fechas"
+                                                                        attrs="{'invisible': [('eta_fechas_ok', '=', True) ]}"  icon="fa-times"  />
+                                    -->
+                  <field name="eta_fecha_ini_real" widget="date" />
+                  <field name="eta_fecha_fin_real" widget="date" />
+                  <field name="eta_validado" />
+                  <field name="eta_verificado" />
+                  <field name="eta_dpto_id" />
+                </list>
+              </field>
+            </page>
+            <page string="Compras Criticas" name="compras_criticas">
+              <field name="line_compras_ids">
+                <list string="Productos" editable="bottom">
+                  <field name="product_id" />
+                  <field name="product_qty" />
+                </list>
+              </field>
+            </page>
+            <page string="Documentacion" name="documentacion">
+              <field name="line_documen_ids">
+                <list string="Documentos" editable="bottom">
+                  <field name="fichero" />
+                  <!-- v10 comentado (views/proyectodis_order.xml l.96-96):
+                                                                   <button type="object" name="action_ver_docu" string="Descargar Documento" icon="fa-download"  attrs="{'invisible': [('existe_fichero', '=', False )]}"/>
+                                    -->
+                  <field name="carpeta" readonly="1" />
+                  <field name="existe_fichero" decoration-danger="not existe_fichero" />
+                  <field name="nota" />
+                </list>
+              </field>
+            </page>
+            <page string="Modificaciones" name="modificaciones">
+              <!-- v10: readonly en estado 'fabricado' (no existe
+                                 en proyectodis.order); se dejan close y cancel. -->
+              <field name="line_modifi_ids" readonly="state in ('close', 'cancel')">
+                <list string="Modificaciones" editable="bottom">
+                  <field name="modificacion" />
+                  <field name="causa" />
+                  <field
+                    name="create_date"
+                    string="Creado el"
+                    widget="date"
+                    readonly="1"
+                  />
+                  <field name="create_uid" string="Creado por" readonly="1" />
+                  <field name="aceptada" readonly="1" />
+                  <!-- v10 comentado (views/proyectodis_order.xml l.113-116):
+                                                                    <button type="object" name="action_poner_ok_modif" string="Aceptar la modificacion"
+                                                                        attrs="{'invisible': [('aceptada', '=', True) ]}"  icon="fa-thumbs-up"  groups="ina_mc_permisos.group_inael_ot_direc"  />
+                                                                    <button type="object" name="action_poner_nook_modif" string="No aceptar modificacion"
+                                                                        attrs="{'invisible': [('aceptada', '=', False) ]}"  icon="fa-thumbs-down"  groups="ina_mc_permisos.group_inael_ot_direc"  />
+                                    -->
+                  <field name="aceptada_causa" />
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter />
+      </form>
+    </field>
+  </record>
+
+  <record id="view_proyectodis_order_tree" model="ir.ui.view">
+    <field name="name">proyectodis.order.tree</field>
+    <field name="model">proyectodis.order</field>
+    <field name="arch" type="xml">
+      <list decoration-muted="state == 'cancel'" string="proyectodiss Ingenieria">
+        <field name="name" />
+        <field name="proyectodis" />
+        <field name="mercado" />
+        <field name="cia_id" />
+        <field name="asignado_id" />
+        <field name="create_date" string="Creado el" widget="date" readonly="1" />
+        <field name="state" />
+      </list>
+    </field>
+  </record>
+
+  <record id="view_proyectodis_order_filter" model="ir.ui.view">
+    <field name="name">proyectodis.order.list.select</field>
+    <field name="model">proyectodis.order</field>
+    <field name="arch" type="xml">
+      <search string="proyectodiss ingenieria">
+        <field
+          name="name"
+          string="proyectodis numero"
+          filter_domain="[('name', 'ilike', self)]"
+        />
+        <field name="proyectodis" string="Tipologia" />
+        <field name="cia_id" string="Cia" />
+        <field name="mercado" string="Mercado" />
+        <field name="state" string="Estado" />
+        <separator />
+        <filter
+          name="nacional"
+          string="Nacional"
+          domain="[('mercado', '=', 'nacional')]"
+        />
+        <filter
+          name="exporta"
+          string="Exportacion"
+          domain="[('mercado', '=', 'exporta')]"
+        />
+        <group expand="0" string="Group By">
+          <filter name="group_state" string="Estado" context="{'group_by': 'state'}" />
+          <filter name="group_cia" string="Cia" context="{'group_by': 'cia_id'}" />
+          <filter
+            name="group_asignado"
+            string="Asignado a"
+            context="{'group_by': 'asignado_id'}"
+          />
+          <filter
+            name="group_create_uid"
+            string="Creado por"
+            context="{'group_by': 'create_uid'}"
+          />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_proyectodis_order" model="ir.actions.act_window">
+    <field name="name">Proyecto Diseño Ingenieria</field>
+    <field name="res_model">proyectodis.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="search_view_id" ref="view_proyectodis_order_filter" />
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+                Click para comenzar nuevo proyecto.
+            </p>
+    </field>
+  </record>
+
+  <!-- v10: parent="ina_md_proyectos.menu_mrp_plm_proyectos" (menu de PLM,
+         comentado en ina_md_proyectos v18). Se pone junto a Proyectos de
+         Ventas, en Ventas > Pedidos. -->
+  <menuitem
+    id="ina_menu_proyectodis_order_plm"
+    name="Proyectos de diseño"
+    action="action_proyectodis_order"
+    parent="sale.sale_order_menu"
+    sequence="13"
+  />
+</odoo>
