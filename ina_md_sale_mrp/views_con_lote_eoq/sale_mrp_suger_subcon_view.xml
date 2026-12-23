@@ -1,0 +1,257 @@
+<?xml version="1.0" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="ina_sale_mrp_sugsubcon_origen_search_view">
+      <field name="name">ina.sale.mrp.sugsubcon.origen.search.view</field>
+      <field name="model">sale.mrp.sugerencia.subcon.origen</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Sugerencias Subcont por Origen">
+          <field name="product_id" string="Producto" />
+          <field name="origen" />
+          <field name="semana" />
+          <field name="category" />
+          <field name="ano" />
+          <filter
+            name="com_ptes"
+            string="Pendientes"
+            domain="[('state','=' ,'pendiente')]"
+          />
+          <filter
+            name="com_urgentes"
+            string="Urgentes"
+            domain="[('urgente','=' ,True)]"
+          />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter
+              name="dpto_sub_responsable"
+              string="Dpto. Responsable"
+              context="{'group_by':'dpto_sub'}"
+            />
+            <filter string="Origen" context="{'group_by':'origen'}" />
+            <filter string="Semana" context="{'group_by':'semana'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+            <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+            <filter
+              string="Linea Producto"
+              domain="[]"
+              context="{'group_by':'product_type'}"
+            />
+            <filter string="Fecha Pedido" context="{'group_by':'fecha_pedido'}" />
+            <filter string="Fecha Pedido" context="{'group_by':'fecha_pedido'}" />
+            <filter string="Año" context="{'group_by':'ano'}" />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugsubcon_origen_tree_view">
+      <field name="name">ina.sale.mrp.sugsubcon.origen.tree.view</field>
+      <field name="model">sale.mrp.sugerencia.subcon.origen</field>
+      <field name="arch" type="xml">
+        <tree string="Sugerencias de Subcon por Origen" editable="top">
+          <field name="origen" />
+          <field name="default_code" />
+          <field
+            name="product_id"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="ano" />
+          <field name="semana" />
+          <field
+            name="fecha_necesaria"
+            string="F.Necesaria"
+            widget="date"
+            bg_color="lightskyblue:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field
+            name="fecha_prevista"
+            string="F.Entrega"
+            widget="date"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="fecha_pedido" string="F.Pedido" widget="date" invisible="1" />
+          <field
+            name="fecha_agrupada"
+            string="F.Agrupada"
+            widget="date"
+            invisible="1"
+          />
+          <field name="fecha_actual" invisible="1" widget="date" />
+          <field name="dias" string="Dias" />
+          <field name="agrupar_en" string="Agrupar" />
+          <field name="category" invisible="1" />
+          <field name="product_type" invisible="1" />
+          <field
+            name="cantidad"
+            string="Cantidad"
+            bg_color="#EEEFAF:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field name="lote_eoq" string="Lote EOQ" />
+          <field name="coste" />
+          <field name="stock_seguridad" />
+          <!--                    <field name="stock_real" />  -->
+
+          <!--                    <field name="ent_previs" />  -->
+          <!--                    <field name="sal_previs" />  -->
+          <!--                    <field name="stock_virtu" />  -->
+
+          <field name="urgente" invisible="1" />
+          <field
+            name="state"
+            bg_color="#D0E9AE:state=='pendiente';"
+            fg_color="black:state=='pendiente';"
+          />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugsubcon_search_view">
+      <field name="name">ina.sale.mrp.sugsubcon.search.view</field>
+      <field name="model">sale.mrp.sugerencia.subcon</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Sugerencias Subcon ">
+          <field name="product_id" string="Producto" />
+          <field name="semana" />
+          <field name="category" />
+          <field name="ano" />
+          <filter
+            name="com_ptes"
+            string="Pendientes"
+            domain="[('state','=' ,'pendiente')]"
+          />
+          <filter
+            name="com_urgentes"
+            string="Urgentes"
+            domain="[('urgente','=' ,True)]"
+          />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter
+              name="dpto_sub_responsable"
+              string="Dpto. Responsable"
+              context="{'group_by':'dpto_sub'}"
+            />
+            <filter string="Semana" context="{'group_by':'semana'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+            <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+            <filter
+              string="Linea Producto"
+              domain="[]"
+              context="{'group_by':'product_type'}"
+            />
+            <filter string="Fecha Pedido" context="{'group_by':'fecha_pedido'}" />
+            <filter string="Año" context="{'group_by':'ano'}" />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mrp_sugsubcon_tree_view">
+      <field name="name">ina.sale.mrp.sugsubcon.tree.view</field>
+      <field name="model">sale.mrp.sugerencia.subcon</field>
+      <field name="arch" type="xml">
+        <tree string="Sugerencias de Subcon" editable="top">
+          <field name="default_code" />
+          <field
+            name="product_id"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="ano" />
+          <field name="semana" />
+          <field
+            name="fecha_necesaria"
+            string="F.Necesaria"
+            widget="date"
+            bg_color="lightskyblue:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field
+            name="fecha_prevista"
+            string="F.Entrega"
+            widget="date"
+            bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+            fg_color="black:ano>0;"
+          />
+          <field name="fecha_pedido" string="F.Pedido" widget="date" invisible="1" />
+          <field
+            name="fecha_agrupada"
+            string="F.Agrupada"
+            widget="date"
+            invisible="1"
+          />
+          <field name="fecha_actual" invisible="1" widget="date" />
+          <field name="dias" string="Dias" />
+          <field name="agrupar_en" string="Agrupar" />
+          <field name="category" invisible="1" />
+          <field name="product_type" invisible="1" />
+          <field
+            name="cantidad"
+            string="Cantidad"
+            bg_color="#EEEFAF:ano>0;"
+            fg_color="black:ano>0;"
+          />
+          <field name="lote_eoq" string="Lote EOQ" />
+          <field name="coste" />
+          <field name="stock_seguridad" />
+          <field name="stock_real" />
+          <field name="ent_previs" />
+          <field name="sal_previs" />
+          <field name="stock_virtu" />
+          <field name="urgente" invisible="1" />
+          <field
+            name="state"
+            bg_color="#D0E9AE:state=='pendiente';"
+            fg_color="black:state=='pendiente';"
+          />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_sugsubcon_origen">
+      <field name="name">Sug. Subcon Origen</field>
+      <field name="res_model">sale.mrp.sugerencia.subcon.origen</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+      <field name="context">{"search_default_com_ptes":1,"default_com_ptes":1}</field>
+    </record>
+    <menuitem
+      id="sale_sugsubcon_origen_datos_option_view"
+      name="Sug. Subcon Origen"
+      parent="ina_menu_sale_mrp_sugerencias"
+      action="action_sale_mrp_sugsubcon_origen"
+      sequence="60"
+    />
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_sugsubcon">
+      <field name="name">Sug. Subcon Agrupada</field>
+      <field name="res_model">sale.mrp.sugerencia.subcon</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree</field>
+      <field
+        name="context"
+      >{"search_default_dpto_sub_responsable":1,"default_com_ptes":1}</field>
+    </record>
+    <menuitem
+      id="sale_sugsubcon_datos_option_view"
+      name="Sug. Subcon Agrupada"
+      parent="ina_menu_sale_mrp_sugerencias"
+      action="action_sale_mrp_sugsubcon"
+      sequence="65"
+    />
+    <menuitem
+      id="sale_sugsubcon_datos_option_view2"
+      name="Sug. Subcon Agrupada"
+      parent="ina_mp_subcontra.ina_menu_subcontrata"
+      action="action_sale_mrp_sugsubcon"
+      sequence="15"
+    />
+  </data>
+</openerp>

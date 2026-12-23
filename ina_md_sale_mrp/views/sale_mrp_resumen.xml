@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Migracion v18: vistas de los objetos nuevos. Sintaxis v18 (list,
+     column_invisible, decorations). Los colores v10 bg_color/fg_color se
+     sustituyen por decorations de fila. -->
+<odoo>
+  <record model="ir.ui.view" id="ina_md_sale_mrp_resumen_tree_view">
+    <field name="name">ina.md.sale.mrp.resumen.tree.view</field>
+    <field name="model">sale.mrp.resumen</field>
+    <field name="arch" type="xml">
+      <list string="Resumen MRP " decoration-danger="q_nece &gt; 0">
+        <field name="product_id" />
+        <field name="q_exis" />
+        <field name="q_ent" />
+        <field name="q_sal" />
+        <field name="q_mps" />
+        <field name="q_uti" />
+        <field name="q_ss" />
+        <field name="q_nece" />
+        <field name="q_por_con" />
+        <field name="q_por_ven" />
+        <field name="q_por_mps" />
+        <field name="q_por_ss" string="Por S. Seg" />
+        <field name="q_falta_com" />
+      </list>
+    </field>
+  </record>
+
+  <record model="ir.ui.view" id="ina_md_sale_mrp_resumen_search_view">
+    <field name="name">ina.md.sale.mrp.resumen.search.view</field>
+    <field name="model">sale.mrp.resumen</field>
+    <field name="arch" type="xml">
+      <search string="Filtros MRP Resumen">
+        <filter string="Necesidad" name="neces" domain="[('q_nece', '&gt;', 0 )]" />
+        <filter
+          string="Faltas compras"
+          name="neces_2"
+          domain="[('q_falta_com', '&gt;', 0 ),('q_nece', '=', 0 )]"
+        />
+        <filter string="MPS Directo" name="mpsdi" domain="[('q_mps', '&gt;', 0 )]" />
+        <separator />
+        <field name="product_id" />
+        <separator />
+      </search>
+    </field>
+  </record>
+
+  <record model="ir.actions.act_window" id="action_sale_mrp_resumen_view">
+    <field name="name">MRP Resumen</field>
+    <field name="res_model">sale.mrp.resumen</field>
+    <field name="view_mode">list</field>
+  </record>
+
+  <menuitem
+    action="action_sale_mrp_resumen_view"
+    name="MRP Resumen"
+    id="md_sale_mrp_resumen_menu"
+    parent="ina_menu_sale_mrp"
+    sequence="5"
+  />
+</odoo>

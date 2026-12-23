@@ -1,0 +1,238 @@
+<?xml version="1.0" ?>
+<openerp>
+  <data>
+
+        <record model="ir.ui.view" id="ina_mrp_sugcorte_origen_search_view">
+    <field name="name">ina.mrp.sugcorte.origen.search.view</field>
+    <field name="model">sale.mrp.sugerencia.corte.origen</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Corte">
+        <field name="product_id" string="Producto" />
+        <field name="product_id_origen" string="Producto Origen" />
+        <field name="origen" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="ano" />
+        <filter
+          name="fab_urgentes"
+          string="Urgentes"
+          domain="[('urgente','=' ,True)]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+          <filter string="Mat. Prima" domain="[]" context="{'group_by':'mp_id'}" />
+          <filter string="Origen" context="{'group_by':'origen'}" />
+          <filter string="Semana" context="{'group_by':'semana'}" />
+          <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+          <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+          <filter
+            string="Linea Producto"
+            domain="[]"
+            context="{'group_by':'product_type'}"
+          />
+          <filter string="Fecha Inicio" context="{'group_by':'fecha_agrupada'}" />
+          <filter string="Año" context="{'group_by':'ano'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+        <record model="ir.ui.view" id="ina_mrp_sugcorte_origen_tree_view">
+    <field name="name">ina.mrp.sugcorte.origen.tree.view</field>
+    <field name="model">sale.mrp.sugerencia.corte.origen</field>
+    <field name="arch" type="xml">
+      <tree string="Sugerencias de Corte por Origen" editable="top">
+        <field name="origen" />
+        <field name="product_id_origen" />
+        <field name="default_code" />
+        <field
+          name="product_id"
+          bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+          fg_color="black:ano>0;"
+        />
+        <field name="mp_id" />
+        <field name="ano" />
+        <field name="semana" />
+        <field
+          name="fecha_necesaria"
+          string="F.Necesaria"
+          widget="date"
+          bg_color="lightskyblue:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field
+          name="fecha_inicio"
+          string="F.Inicio"
+          widget="date"
+          bg_color="#F3BD59:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field
+          name="fecha_prevista"
+          string="F.Fin"
+          widget="date"
+          bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+          fg_color="black:ano>0;"
+        />
+        <field name="fecha_agrupada" string="F.Inicial-Agrupada" widget="date" />
+        <field name="fecha_actual" invisible="1" />
+        <field name="dias" string="Dias" />
+        <field name="agrupar_en" string="Agrupar" />
+        <field name="category" invisible="1" />
+        <field name="product_type" invisible="1" />
+        <field
+          name="cantidad"
+          string="Cantidad"
+          bg_color="#EEEFAF:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field name="lote_eoq" string="Lote EOQ" />
+        <field name="coste" invisible="1" />
+        <field name="peso" />
+        <field name="peso_total" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="urgente" invisible="1" />
+        <field
+          name="state"
+          bg_color="#D0E9AE:state=='pendiente';"
+          fg_color="black:state=='pendiente';"
+        />
+      </tree>
+    </field>
+  </record>
+"
+
+        <record model="ir.ui.view" id="ina_mrp_sugcorte_search_view">
+    <field name="name">ina.mrp.sugcorte.search.view</field>
+    <field name="model">sale.mrp.sugerencia.corte</field>
+    <field name="arch" type="xml">
+      <search string="Filtros Sugerencias Corte">
+        <field name="product_id" string="Producto" />
+        <field name="semana" />
+        <field name="category" />
+        <field name="ano" />
+        <filter
+          name="fab_urgentes"
+          string="Urgentes"
+          domain="[('urgente','=' ,True)]"
+        />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+          <filter string="Mat. Prima" domain="[]" context="{'group_by':'mp_id'}" />
+          <filter string="Semana" context="{'group_by':'semana'}" />
+          <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+          <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+          <filter
+            string="Linea Producto"
+            domain="[]"
+            context="{'group_by':'product_type'}"
+          />
+          <filter string="Fecha Inicio" context="{'group_by':'fecha_agrupada'}" />
+          <filter string="Año" context="{'group_by':'ano'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+        <record model="ir.ui.view" id="ina_mrp_sugcorte_tree_view">
+    <field name="name">ina.mrp.sugcorte.tree.view</field>
+    <field name="model">sale.mrp.sugerencia.corte</field>
+    <field name="arch" type="xml">
+      <tree string="Sugerencias de Corte" editable="top">
+        <field name="default_code" />
+        <field
+          name="product_id"
+          bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+          fg_color="black:ano>0;"
+        />
+        <field name="mp_id" />
+        <field name="ano" />
+        <field name="semana" />
+        <field
+          name="fecha_necesaria"
+          string="F.Necesaria"
+          widget="date"
+          bg_color="lightskyblue:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field
+          name="fecha_inicio"
+          string="F.Inicial"
+          widget="date"
+          bg_color="#F3BD59:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field
+          name="fecha_prevista"
+          string="F. Fin"
+          widget="date"
+          bg_color="#F9B6A8:(fecha_prevista)>=fecha_necesaria;"
+          fg_color="black:ano>0;"
+        />
+        <field name="fecha_agrupada" string="F.Inicial-Agrupada" widget="date" />
+        <field name="fecha_actual" invisible="1" />
+        <field name="dias" string="Dias" />
+        <field name="agrupar_en" string="Agrupar" />
+        <field name="category" invisible="1" />
+        <field name="product_type" invisible="1" />
+        <field
+          name="cantidad"
+          string="Cantidad"
+          bg_color="#EEEFAF:ano>0;"
+          fg_color="black:ano>0;"
+        />
+        <field name="lote_eoq" string="Lote EOQ" />
+        <field name="coste" invisible="1" />
+        <field name="peso" />
+        <field name="peso_total" />
+        <field name="stock_real" />
+        <field name="ent_previs" />
+        <field name="sal_previs" />
+        <field name="stock_virtu" />
+        <field name="urgente" invisible="1" />
+        <field
+          name="state"
+          bg_color="#D0E9AE:state=='pendiente';"
+          fg_color="black:state=='pendiente';"
+        />
+      </tree>
+    </field>
+  </record>
+
+
+        <record model="ir.actions.act_window" id="action_sale_mrp_sugcorte_origen">
+    <field name="name">Sug. Corte Origen</field>
+    <field name="res_model">sale.mrp.sugerencia.corte.origen</field>
+    <field name="view_type">form</field>
+    <field name="view_mode">tree</field>
+  </record>
+        <menuitem
+    id="sale_sugcorte_origen_datos_option_view"
+    name="Sug. Corte Origen"
+    parent="ina_menu_sale_mrp_sugerencias"
+    action="action_sale_mrp_sugcorte_origen"
+    sequence="50"
+  />
+
+        <record model="ir.actions.act_window" id="action_sale_mrp_sugcorte">
+    <field name="name">Sug. Corte Agrupada</field>
+    <field name="res_model">sale.mrp.sugerencia.corte</field>
+    <field name="view_type">form</field>
+    <field name="view_mode">tree</field>
+    <field name="context">{"search_default_com_ptes":1,"default_com_ptes":1}</field>
+  </record>
+        <menuitem
+    id="sale_sugcorte_datos_option_view"
+    name="Sug. Corte Agrupada"
+    parent="ina_menu_sale_mrp_sugerencias"
+    action="action_sale_mrp_sugcorte"
+    sequence="55"
+  />
+
+    </data>
+</openerp>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Migracion v18: wizard comentado (no se carga).
+
+
+
+        <record id="wiz_sale_mrp" model="ir.ui.view">
+            <field name="name">wiz_sale_mrp</field>
+            <field name="model">wiz.sale.mrp</field>
+            <field name="arch" type="xml">
+            <form string="Wizard para General MRP de ventas multinivel" >
+              <group>
+                 <label string="Se creara MRP multinivel del producto de ventas. El orden de calculo es ventas, MPS y Stock de Seguridad. " />
+              </group>
+              <group string="Calculo MRP Multinivel" >
+                 <field name="tipo_calculo" invisible="1" />
+                 <field name="mps" />
+                 <field name="ss" />
+              </group>
+                <footer>
+                   <button icon="gtk-execute" name="wiz_generar_sale_mrp" string="Generar MRP Multinivel" type="object" class="oe_highlight" />
+                   <button icon="gtk-cancel" string="Cancelar" class="oe_link" special="cancel" />
+                </footer>
+            </form>
+            </field>
+        </record>
+
+        <act_window id="action_wiz_sale_mrp_multi"
+            key2="client_action_multi" name="Generar MRP Multinivel"
+            res_model="wiz.sale.mrp" src_model="sale.mrp"
+            multi="True"
+            view_mode="form" target="new" view_type="form" />
+
+
+-->
+</odoo>

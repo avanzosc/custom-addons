@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<openerp>
+  <data>
+    <record id="ina_sale_mrp_datos_consumo_view" model="ir.ui.view">
+      <field name="name">ina.sale.mrp.datos.consumo.view</field>
+      <field name="model">sale.mrp.datos.consumo</field>
+      <field name="arch" type="xml">
+        <form string="Consumos en OFs">
+          <sheet>
+            <group string="Datos Consumo en OFs">
+              <field name="product_id" readonly="1" />
+            </group>
+            <notebook>
+              <page string="Consumos">
+                <separator string="Consumos" />
+                <field name="lineas_ids">
+                  <tree string="Consumos" readonly="1">
+                    <field name="origen" />
+                    <field name="product_id" />
+                    <field name="cantidad" sum="cantidad" />
+                    <field name="ano" />
+                    <field name="semana" />
+                    <field name="production_id" string="En Orden" />
+                  </tree>
+                </field>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_md_sale_mrp_datos_consumo_tree_view">
+      <field name="name">ina.md.sale.mrp.datos_consumo.tree.view</field>
+      <field name="model">sale.mrp.datos.consumo</field>
+      <field name="arch" type="xml">
+        <tree string="Consumos en OFs">
+          <field name="product_id" />
+          <field name="consumos_of" />
+        </tree>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_md_sale_mrp_datos_consumo_search_view">
+      <field name="name">ina.md.sale.mrp.datos.consumo.search.view</field>
+      <field name="model">sale.mrp.datos.consumo</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Consumos en OFs">
+          <field name="product_id" />
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mrp_datos_consumo_view">
+      <field name="name">Consumos en OFs</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="res_model">sale.mrp.datos.consumo</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+      action="action_sale_mrp_datos_consumo_view"
+      name="Consumos en OFs "
+      id="md_sale_mrp_multi_datos_consumos_menu"
+      parent="ina_menu_sale_mrp"
+      sequence="25"
+    />
+
+    <menuitem
+      action="action_sale_mrp_datos_consumo_view"
+      name="Consumos en OFs "
+      id="md_sale_mrp_multi_datos_consumos_menu2"
+      parent="stock.menu_stock_inventory_control"
+      sequence="119"
+    />
+  </data>
+</openerp>

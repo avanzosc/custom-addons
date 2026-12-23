@@ -1,0 +1,110 @@
+<?xml version="1.0" ?>
+<openerp>
+  <data>
+    <record model="ir.ui.view" id="ina_sale_mps_tree_view">
+      <field name="name">ina.sale.mps.tree.view</field>
+      <field name="model">sale.mps</field>
+      <field name="arch" type="xml">
+        <tree
+          string="MPS"
+          decoration-success="state=='confirmado'"
+          decoration-muted="state in ('done','cancel')"
+          decoration-info="state=='draft'"
+        >
+          <field name="id" readonly="1" />
+          <field name="default_code" />
+          <field name="product_id" />
+          <field name="ano" />
+          <field name="semana" />
+          <field name="fecha_mps" widget="date" />
+          <field name="category" />
+          <field name="cantidad" />
+          <field name="cantidad_ventas" readonly="1" />
+          <field name="cantidad_mps" readonly="1" />
+          <field name="state" invisible="1" />
+          <field name="repetir" invisible="0" />
+          <field name="netea_mps" />
+          <field name="stock_real" />
+          <field name="ent_previs" />
+          <field name="sal_previs" />
+          <field name="stock_virtu" />
+        </tree>
+      </field>
+    </record>
+
+    <record id="ina_sale_mps_view" model="ir.ui.view">
+      <field name="name">ina.sale.mps.view</field>
+      <field name="model">sale.mps</field>
+      <field name="arch" type="xml">
+        <form string="Descuentos de Ventas en MPS ">
+          <sheet>
+            <group>
+              <group string="MPS">
+                <field name="id" invisible="1" readonly="1" />
+                <field name="default_code" />
+                <field name="product_id" />
+                <field name="ano" />
+                <field name="semana" />
+                <field name="fecha_mps" widget="date" />
+                <field name="category" />
+              </group>
+              <group string="Cantidades">
+                <field name="repetir" />
+                <field name="netea_mps" />
+                <field name="cantidad" />
+                <field name="cantidad_ventas" />
+                <field name="cantidad_mps" />
+              </group>
+            </group>
+            <notebook>
+              <page string="Ventas Descontadas">
+                <separator string="Ventas Descontadas" />
+                <field name="lineas_ids">
+                  <tree string="Descuento" readonly="1">
+                    <field name="origen" />
+                    <field name="ventas" sum="ventas" />
+                  </tree>
+                </field>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record model="ir.ui.view" id="ina_sale_mps_search_view">
+      <field name="name">ina.sale.mps.search.view</field>
+      <field name="model">sale.mps</field>
+      <field name="arch" type="xml">
+        <search string="Filtros Datos MPS">
+          <field name="product_id" />
+          <field name="category" />
+          <field name="semana" />
+          <field name="ano" />
+          <separator />
+          <group expand="0" string="Group By">
+            <filter string="Año" context="{'group_by':'ano'}" />
+            <filter string="Semana" context="{'group_by':'semana'}" />
+            <filter string="Categoria" domain="[]" context="{'group_by':'category'}" />
+            <filter string="Producto" domain="[]" context="{'group_by':'product_id'}" />
+            <filter string="Estado" domain="[]" context="{'group_by':'state'}" />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sale_mps">
+      <field name="name">Datos MPS</field>
+      <field name="res_model">sale.mps</field>
+      <field name="view_type">form</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem
+      id="mps_datos_option_view"
+      name="Datos MPS"
+      parent="ina_menu_sale_mrp"
+      action="action_sale_mps"
+      sequence="20"
+    />
+  </data>
+</openerp>
