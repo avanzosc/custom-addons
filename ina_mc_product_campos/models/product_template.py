@@ -33,8 +33,8 @@ class ProductTemplate(models.Model):
     fantasma = fields.Boolean(compute="_compute_fantasma", store=True)
     proveedor = fields.Char()
     nota_articulo = fields.Text(string="Nota del Articulo", copy=False)
-    plano = fields.Char(size=15, copy=False)
-    norma = fields.Char(size=30, copy=False)
+    plano = fields.Char(related="product_variant_id.plano", readonly=True, copy=False)
+    norma = fields.Char(related="product_variant_id.norma", readonly=True, copy=False)
     revision_actual = fields.Char(string="Revision Articulo", size=12, copy=False)
     revision_id = fields.One2many(
         comodel_name="product.revision", inverse_name="product_id", string="Revision"
